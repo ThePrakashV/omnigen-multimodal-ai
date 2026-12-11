@@ -1,0 +1,1 @@
+OmniGen is a multimodal AI studio built by Prakash. The backend uses FastAPI and PostgreSQL. The chat studio streams tokens over a WebSocket. Local language models run through Ollama on a CPU-only laptop.

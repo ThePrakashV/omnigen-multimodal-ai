@@ -1,0 +1,516 @@
+Folder PATH listing
+Volume serial number is 0A7E-D9EE
+D:\PROJECT\OMNIGEN\BACKEND\SRC
+|   main.py
+|   __init__.py
+|   
++---agents
+|   |   graph.py
+|   |   multi.py
+|   |   tools.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           graph.cpython-311.pyc
+|           multi.cpython-311.pyc
+|           tools.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---analysis
+|   |   engine.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           engine.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---api
+|   |   deps.py
+|   |   router.py
+|   |   router.py.bak
+|   |   __init__.py
+|   |   
+|   +---routes
+|   |   |   admin_overview.py
+|   |   |   agents.py
+|   |   |   analysis.py
+|   |   |   audio.py
+|   |   |   auth.py
+|   |   |   cache_stats.py
+|   |   |   chat.py
+|   |   |   conversations.py
+|   |   |   dl_bridge.py
+|   |   |   dl_pretrained.py
+|   |   |   dl_studio.py
+|   |   |   documents.py
+|   |   |   health.py
+|   |   |   images.py
+|   |   |   mcp.py
+|   |   |   memories.py
+|   |   |   ml_lab.py
+|   |   |   multimodal.py
+|   |   |   neurosym.py
+|   |   |   nlp.py
+|   |   |   rag.py
+|   |   |   reasoning.py
+|   |   |   speech.py
+|   |   |   team.py
+|   |   |   tts.py
+|   |   |   users.py
+|   |   |   utcp.py
+|   |   |   vision.py
+|   |   |   voice_ws.py
+|   |   |   ws.py
+|   |   |   __init__.py
+|   |   |   
+|   |   \---__pycache__
+|   |           admin_overview.cpython-311.pyc
+|   |           agents.cpython-311.pyc
+|   |           analysis.cpython-311.pyc
+|   |           audio.cpython-311.pyc
+|   |           auth.cpython-311.pyc
+|   |           cache_stats.cpython-311.pyc
+|   |           chat.cpython-311.pyc
+|   |           conversations.cpython-311.pyc
+|   |           dl_bridge.cpython-311.pyc
+|   |           dl_pretrained.cpython-311.pyc
+|   |           dl_studio.cpython-311.pyc
+|   |           documents.cpython-311.pyc
+|   |           health.cpython-311.pyc
+|   |           images.cpython-311.pyc
+|   |           mcp.cpython-311.pyc
+|   |           memories.cpython-311.pyc
+|   |           ml_lab.cpython-311.pyc
+|   |           multimodal.cpython-311.pyc
+|   |           neurosym.cpython-311.pyc
+|   |           nlp.cpython-311.pyc
+|   |           rag.cpython-311.pyc
+|   |           reasoning.cpython-311.pyc
+|   |           speech.cpython-311.pyc
+|   |           team.cpython-311.pyc
+|   |           tts.cpython-311.pyc
+|   |           users.cpython-311.pyc
+|   |           utcp.cpython-311.pyc
+|   |           vision.cpython-311.pyc
+|   |           voice_ws.cpython-311.pyc
+|   |           ws.cpython-311.pyc
+|   |           __init__.cpython-311.pyc
+|   |           
+|   \---__pycache__
+|           deps.cpython-311.pyc
+|           router.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---cache
+|   |   cag.py
+|   |   redis_client.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           cag.cpython-311.pyc
+|           redis_client.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---core
+|   |   config.py
+|   |   config.py.bak
+|   |   exceptions.py
+|   |   logging_config.py
+|   |   security.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           config.cpython-311.pyc
+|           exceptions.cpython-311.pyc
+|           logging_config.cpython-311.pyc
+|           security.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---db
+|   |   base.py
+|   |   session.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           base.cpython-311.pyc
+|           session.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---dl_studio
+|   |   bridge.py
+|   |   datasets.py
+|   |   explore.py
+|   |   export.py
+|   |   history.py
+|   |   jobs.py
+|   |   models.py
+|   |   pretrained.py
+|   |   resources.py
+|   |   specs.py
+|   |   trainer.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           bridge.cpython-311.pyc
+|           datasets.cpython-311.pyc
+|           explore.cpython-311.pyc
+|           export.cpython-311.pyc
+|           history.cpython-311.pyc
+|           jobs.cpython-311.pyc
+|           models.cpython-311.pyc
+|           pretrained.cpython-311.pyc
+|           resources.cpython-311.pyc
+|           specs.cpython-311.pyc
+|           trainer.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---evaluation
+|   |   agent_dataset.py
+|   |   agent_eval.py
+|   |   dataset.py
+|   |   metrics.py
+|   |   rag_eval.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           agent_dataset.cpython-311.pyc
+|           agent_eval.cpython-311.pyc
+|           dataset.cpython-311.pyc
+|           metrics.cpython-311.pyc
+|           rag_eval.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---images
+|   |   base.py
+|   |   comfy_client.py
+|   |   jobs.py
+|   |   workflow.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           base.cpython-311.pyc
+|           comfy_client.cpython-311.pyc
+|           jobs.cpython-311.pyc
+|           workflow.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---llm
+|   |   anthropic_provider.py
+|   |   base.py
+|   |   gemini_provider.py
+|   |   ollama_provider.py
+|   |   openai_provider.py
+|   |   registry.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           anthropic_provider.cpython-311.pyc
+|           base.cpython-311.pyc
+|           gemini_provider.cpython-311.pyc
+|           ollama_provider.cpython-311.pyc
+|           openai_provider.cpython-311.pyc
+|           registry.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---mcp_tools
+|   |   adapter.py
+|   |   client.py
+|   |   registry.py
+|   |   server.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           adapter.cpython-311.pyc
+|           client.cpython-311.pyc
+|           registry.cpython-311.pyc
+|           server.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---memory
+|   |   long_term.py
+|   |   short_term.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           long_term.cpython-311.pyc
+|           short_term.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---mlops
+|   |   log_reports.py
+|   |   onnx_export.py
+|   |   tracking.py
+|   |   tracking.py.bak
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           log_reports.cpython-311.pyc
+|           onnx_export.cpython-311.pyc
+|           tracking.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---ml_lab
+|   |   datasets.py
+|   |   history.py
+|   |   jobs.py
+|   |   preprocessing.py
+|   |   training.py
+|   |   validation.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           datasets.cpython-311.pyc
+|           history.cpython-311.pyc
+|           jobs.cpython-311.pyc
+|           preprocessing.cpython-311.pyc
+|           training.cpython-311.pyc
+|           validation.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---models
+|   |   memory.py
+|   |   user.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           memory.cpython-311.pyc
+|           user.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---monitoring
+|   |   metrics.py
+|   |   overview.py
+|   |   tracing.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           metrics.cpython-311.pyc
+|           overview.cpython-311.pyc
+|           tracing.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---multimodal
+|   |   benchmark.py
+|   |   crossmodal.py
+|   |   errors.py
+|   |   qa.py
+|   |   scene.py
+|   |   service.py
+|   |   uploads.py
+|   |   video.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           benchmark.cpython-311.pyc
+|           crossmodal.cpython-311.pyc
+|           errors.cpython-311.pyc
+|           errors.cpython-313.pyc
+|           qa.cpython-311.pyc
+|           qa.cpython-313.pyc
+|           scene.cpython-311.pyc
+|           scene.cpython-313.pyc
+|           service.cpython-311.pyc
+|           uploads.cpython-311.pyc
+|           video.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---neurosym
+|   |   bayes.py
+|   |   benchmark.py
+|   |   bridge.py
+|   |   causal.py
+|   |   confidence.py
+|   |   discovery.py
+|   |   errors.py
+|   |   evidence.py
+|   |   hypotheses.py
+|   |   service.py
+|   |   solver.py
+|   |   uncertainty.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           bayes.cpython-311.pyc
+|           benchmark.cpython-311.pyc
+|           bridge.cpython-311.pyc
+|           causal.cpython-311.pyc
+|           confidence.cpython-311.pyc
+|           discovery.cpython-311.pyc
+|           errors.cpython-311.pyc
+|           evidence.cpython-311.pyc
+|           hypotheses.cpython-311.pyc
+|           service.cpython-311.pyc
+|           solver.cpython-311.pyc
+|           uncertainty.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---nlp
+|   |   engine.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           engine.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---ops
+|   |   run_check.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           run_check.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---rag
+|   |   chunker.py
+|   |   embedder.py
+|   |   extractor.py
+|   |   service.py
+|   |   store.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           chunker.cpython-311.pyc
+|           embedder.cpython-311.pyc
+|           extractor.cpython-311.pyc
+|           service.cpython-311.pyc
+|           store.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---realtime
+|   |   chat_demo.py
+|   |   demo_client.py
+|   |   manager.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           chat_demo.cpython-311.pyc
+|           demo_client.cpython-311.pyc
+|           manager.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---reasoning
+|   |   decision.py
+|   |   errors.py
+|   |   planner.py
+|   |   rules.py
+|   |   service.py
+|   |   solver.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           decision.cpython-311.pyc
+|           errors.cpython-311.pyc
+|           planner.cpython-311.pyc
+|           rules.cpython-311.pyc
+|           service.cpython-311.pyc
+|           solver.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---schemas
+|   |   agents.py
+|   |   analysis.py
+|   |   audio.py
+|   |   chat.py
+|   |   dl_bridge.py
+|   |   dl_studio.py
+|   |   images.py
+|   |   mcp.py
+|   |   memory.py
+|   |   ml_lab.py
+|   |   multimodal.py
+|   |   neurosym.py
+|   |   nlp.py
+|   |   rag.py
+|   |   reasoning.py
+|   |   speech.py
+|   |   team.py
+|   |   tts.py
+|   |   user.py
+|   |   utcp.py
+|   |   vision.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           agents.cpython-311.pyc
+|           analysis.cpython-311.pyc
+|           audio.cpython-311.pyc
+|           chat.cpython-311.pyc
+|           dl_bridge.cpython-311.pyc
+|           dl_studio.cpython-311.pyc
+|           images.cpython-311.pyc
+|           mcp.cpython-311.pyc
+|           memory.cpython-311.pyc
+|           ml_lab.cpython-311.pyc
+|           multimodal.cpython-311.pyc
+|           neurosym.cpython-311.pyc
+|           nlp.cpython-311.pyc
+|           rag.cpython-311.pyc
+|           reasoning.cpython-311.pyc
+|           speech.cpython-311.pyc
+|           team.cpython-311.pyc
+|           tts.cpython-311.pyc
+|           user.cpython-311.pyc
+|           utcp.cpython-311.pyc
+|           vision.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---speech
+|   |   analyzer.py
+|   |   audio_io.py
+|   |   transcriber.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           analyzer.cpython-311.pyc
+|           audio_io.cpython-311.pyc
+|           transcriber.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---utcp_tools
+|   |   client.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           client.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---vision
+|   |   detector.py
+|   |   image_io.py
+|   |   processing.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           detector.cpython-311.pyc
+|           image_io.cpython-311.pyc
+|           processing.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
++---voice
+|   |   audio.py
+|   |   live_check.py
+|   |   session.py
+|   |   text_prep.py
+|   |   tts_engine.py
+|   |   vad.py
+|   |   vad_bench.py
+|   |   wake.py
+|   |   __init__.py
+|   |   
+|   \---__pycache__
+|           audio.cpython-311.pyc
+|           live_check.cpython-311.pyc
+|           session.cpython-311.pyc
+|           text_prep.cpython-311.pyc
+|           tts_engine.cpython-311.pyc
+|           vad.cpython-311.pyc
+|           vad_bench.cpython-311.pyc
+|           wake.cpython-311.pyc
+|           __init__.cpython-311.pyc
+|           
+\---__pycache__
+        main.cpython-311.pyc
+        main.cpython-313.pyc
+        __init__.cpython-311.pyc
+        __init__.cpython-313.pyc
+        

@@ -1,0 +1,24 @@
+"""Glue between the detector output and the scene engines (Phase 22B-1).
+
+Pure functions: they take detections, not images, so they can be tested without
+a model. Raise MultimodalInputError for bad input; the route turns it into HTTP 400.
+"""
+from typing import Any, Iterable
+
+from src.multimodal import qa
+from src.multimodal import scene as sc
+
+
+def analyze(detections: Iterable[Any], width: int, height: int) -> dict:
+    """Detections -> scene dict (objects, counts, relations, summary)."""
+    return sc.to_dict(sc.build_scene(detections, width, height))
+
+
+def ask(detections: Iterable[Any], width: int, height: int, question: str) -> dict:
+    """Detections + question -> rule-based answer with the scene summary."""
+    scene = sc.build_scene(detections, width, height)
+    return {
+        "answer": qa.answer_question(question, scene),
+        "summary": sc.summarize(scene),
+        "object_count": len(scene.objects),
+    }

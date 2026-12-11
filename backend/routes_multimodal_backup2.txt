@@ -1,0 +1,171 @@
+import asyncio
+import logging
+import time
+
+import numpy as np
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+
+from src.api.deps import get_current_user
+from src.core.config import get_settings
+from src.core.exceptions import BadRequestError
+from src.models.user import User
+from src.multimodal import qa, service
+from src.multimodal import scene as sc
+from src.multimodal import video
+from src.multimodal.errors import MultimodalInputError
+from src.multimodal.uploads import clean_filename, read_limited
+from src.schemas.multimodal import (
+    ImageAnalyzeResponse,
+    ImageAskResponse,
+    MultimodalStatus,
+    VideoAnalyzeResponse,
+)
+from src.vision.detector import Detection, Detector, get_detector
+from src.vision.image_io import decode_image
+
+logger = logging.getLogger("omnigen.multimodal")
+
+router = APIRouter(
+    prefix="/multimodal", tags=["Multimodal"], dependencies=[Depends(get_current_user)]
+)
+
+
+async def _detect_upload(
+    file: UploadFile, conf: float | None, detector: Detector
+) -> tuple[str, int, int, list[Detection], float, int]:
+    """Read and decode the upload, run YOLO once. Returns the facts the scene needs."""
+    settings = get_settings()
+    data = await read_limited(file, settings.vision_max_upload_bytes)
+    image: np.ndarray = await asyncio.to_thread(decode_image, data, settings.vision_max_pixels)
+    height, width = image.shape[:2]
+    threshold = conf if conf is not None else settings.vision_conf
+    started = time.perf_counter()
+    detections = await asyncio.to_thread(detector.detect, image, threshold)
+    elapsed_ms = int((time.perf_counter() - started) * 1000)
+    return clean_filename(file.filename), width, height, detections, threshold, elapsed_ms
+
+
+@router.get("/status", response_model=MultimodalStatus)
+async def multimodal_status(detector: Detector = Depends(get_detector)) -> dict:
+    """What is available in Phase 22 right now. Never loads a model."""
+    settings = get_settings()
+    return {
+        "vision": detector.describe(),
+        "features": {
+            "image_scene": True,
+            "image_question_rules": True,
+            "video": True,
+            "audio_image": False,
+            "vision_language_model": False,
+        },
+        "limits": {
+            "max_upload_bytes": settings.vision_max_upload_bytes,
+            "max_pixels": settings.vision_max_pixels,
+            "max_objects": sc.MAX_OBJECTS,
+            "max_question_chars": qa.MAX_QUESTION_CHARS,
+            "max_video_bytes": video.MAX_VIDEO_BYTES,
+            "max_video_seconds": int(video.MAX_DURATION_SECONDS),
+            "max_sampled_frames": video.MAX_SAMPLED_FRAMES,
+            "video_job_deadline_seconds": int(video.JOB_DEADLINE_SECONDS),
+        },
+        "notes": [
+            "Scene and question answering use only YOLO detections (80 everyday classes).",
+            "Video analyses sampled frames only, with per-frame counts and no tracking.",
+            "Audio+image and the vision-language model are not built yet.",
+        ],
+    }
+
+
+@router.post("/image/analyze", response_model=ImageAnalyzeResponse)
+async def analyze_image(
+    file: UploadFile = File(...),
+    conf: float | None = Query(default=None, ge=0.01, le=0.99),
+    current_user: User = Depends(get_current_user),
+    detector: Detector = Depends(get_detector),
+) -> ImageAnalyzeResponse:
+    """Image -> objects, counts, positions and relations (a scene description)."""
+    name, width, height, detections, threshold, elapsed_ms = await _detect_upload(
+        file, conf, detector
+    )
+    try:
+        scene = service.analyze(detections, width, height)
+    except MultimodalInputError as exc:
+        raise BadRequestError(str(exc)) from exc
+    logger.info(
+        "Scene analyze: user=%s objects=%s ms=%s", current_user.id, scene["object_count"], elapsed_ms
+    )
+    return ImageAnalyzeResponse(
+        filename=name, conf_threshold=threshold, scene=scene, elapsed_ms=elapsed_ms
+    )
+
+
+@router.post("/image/ask", response_model=ImageAskResponse)
+async def ask_about_image(
+    file: UploadFile = File(...),
+    question: str = Form(..., max_length=qa.MAX_QUESTION_CHARS),
+    conf: float | None = Query(default=None, ge=0.01, le=0.99),
+    current_user: User = Depends(get_current_user),
+    detector: Detector = Depends(get_detector),
+) -> ImageAskResponse:
+    """Image + question -> answer from the detections (rules only, no language model)."""
+    text = question.strip()
+    if not text:
+        raise BadRequestError("The question is empty")
+    name, width, height, detections, threshold, elapsed_ms = await _detect_upload(
+        file, conf, detector
+    )
+    try:
+        result = service.ask(detections, width, height, text)
+    except MultimodalInputError as exc:
+        raise BadRequestError(str(exc)) from exc
+    logger.info(
+        "Scene ask: user=%s kind=%s objects=%s ms=%s",
+        current_user.id,
+        result["answer"]["kind"],
+        result["object_count"],
+        elapsed_ms,
+    )
+    return ImageAskResponse(
+        filename=name,
+        question=text,
+        conf_threshold=threshold,
+        answer=result["answer"],
+        summary=result["summary"],
+        object_count=result["object_count"],
+        elapsed_ms=elapsed_ms,
+    )
+
+
+@router.post("/video/analyze", response_model=VideoAnalyzeResponse)
+async def analyze_video(
+    file: UploadFile = File(...),
+    every_seconds: float = Query(default=video.DEFAULT_EVERY_SECONDS, ge=0.25, le=10.0),
+    max_frames: int = Query(default=video.DEFAULT_MAX_FRAMES, ge=1, le=video.MAX_SAMPLED_FRAMES),
+    conf: float | None = Query(default=None, ge=0.01, le=0.99),
+    current_user: User = Depends(get_current_user),
+    detector: Detector = Depends(get_detector),
+) -> VideoAnalyzeResponse:
+    """Video -> object timeline from sampled frames (not every frame, no tracking)."""
+    data = await read_limited(file, video.MAX_VIDEO_BYTES)
+    threshold = conf if conf is not None else get_settings().vision_conf
+    try:
+        result = await asyncio.to_thread(
+            video.analyze_video_bytes,
+            data,
+            lambda frame: detector.detect(frame, threshold),
+            every_seconds,
+            max_frames,
+        )
+    except MultimodalInputError as exc:
+        raise BadRequestError(str(exc)) from exc
+    logger.info(
+        "Video analyze: user=%s frames=%s labels=%s total_ms=%s truncated=%s",
+        current_user.id,
+        result["sampling"]["frames_analyzed"],
+        len(result["labels"]),
+        result["timing"]["total_ms"],
+        result["truncated"],
+    )
+    return VideoAnalyzeResponse(
+        filename=clean_filename(file.filename), conf_threshold=threshold, **result
+    )

@@ -1,0 +1,23 @@
+ssssss.................................................................. [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 50%]
+........................................................................ [ 63%]
+........................................................................ [ 76%]
+........................................................................ [ 88%]
+...............................................................          [100%]
+============================== warnings summary ===============================
+venv\Lib\site-packages\starlette\testclient.py:40
+  D:\project\omnigen\backend\venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_voice_session.py::test_real_silero_scores_silence_low
+  D:\project\omnigen\backend\venv\Lib\site-packages\silero_vad\model.py:29: DeprecationWarning: path is deprecated. Use files() instead. Refer to https://importlib-resources.readthedocs.io/en/latest/using.html#migrating-from-legacy for migration advice.
+    with impresources.path(package_path, model_name) as f:
+
+tests/test_voice_session.py::test_real_silero_scores_silence_low
+  D:\project\omnigen\backend\venv\Lib\site-packages\torch\jit\_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+561 passed, 6 skipped, 3 warnings in 89.37s (0:01:29)

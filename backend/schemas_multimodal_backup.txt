@@ -1,0 +1,70 @@
+from pydantic import BaseModel
+
+
+class BoxRead(BaseModel):
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+
+
+class SceneObjectRead(BaseModel):
+    index: int
+    name: str
+    label: str
+    confidence: float
+    box: BoxRead
+    region: str
+    size: str
+
+
+class RelationRead(BaseModel):
+    subject: int
+    predicate: str
+    object: int
+    text: str
+
+
+class SceneRead(BaseModel):
+    width: int
+    height: int
+    object_count: int
+    objects: list[SceneObjectRead]
+    counts: dict[str, int]
+    relations: list[RelationRead]
+    summary: str
+    dropped: int
+    limitations: list[str]
+
+
+class ImageAnalyzeResponse(BaseModel):
+    filename: str
+    conf_threshold: float
+    scene: SceneRead
+    elapsed_ms: int
+
+
+class AnswerRead(BaseModel):
+    kind: str
+    answer: str
+    value: bool | int | None = None
+    evidence: list[str]
+    basis: str
+    limitations: list[str]
+
+
+class ImageAskResponse(BaseModel):
+    filename: str
+    question: str
+    conf_threshold: float
+    answer: AnswerRead
+    summary: str
+    object_count: int
+    elapsed_ms: int
+
+
+class MultimodalStatus(BaseModel):
+    vision: dict
+    features: dict[str, bool]
+    limits: dict[str, int]
+    notes: list[str]
