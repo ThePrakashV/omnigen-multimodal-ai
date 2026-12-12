@@ -41,13 +41,16 @@ mlartifacts/
 *.joblib
 *.h5
 *.safetensors
-models/
+/models/
+backend/models/
 checkpoints/
 
 # ---------- Runtime data ----------
-data/
+/data/
+backend/data/
 uploads/
-datasets/
+/datasets/
+backend/datasets/
 logs/
 *.log
 *.sqlite
@@ -76,3 +79,10 @@ desktop.ini
 *.bak
 # ComfyUI (separate project, huge models)
 ComfyUI/
+# ---------- DVC cache, local backups, scratch output ----------
+backend/.dvc/cache/
+backend/.dvc/tmp/
+*.before*
+*_backup*.txt
+router_backup.txt
+pytest_out.txt
