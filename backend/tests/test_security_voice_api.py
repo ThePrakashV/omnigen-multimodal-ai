@@ -16,7 +16,9 @@ from src.core.exceptions import register_exception_handlers
 from src.db import session as db_session
 from src.models.assistant import AssistantTask
 from src.models.knowledge import KgEntity, KgRelation, KgSource
+from src.models.model_registry import ModelVersion, RegisteredModel
 from src.models.security import AuditLog, ConsentRecord, SecurityEvent, VoiceProfile
+from src.models.workflow import Workflow, WorkflowRun
 from src.security import store, voice_store
 from src.security import voiceprint as vp
 from src.security.ratelimit import SlidingWindowLimiter
@@ -70,7 +72,7 @@ def clean(monkeypatch):
     )
     for model in (
         SecurityEvent, AuditLog, ConsentRecord, VoiceProfile, KgEntity, KgRelation, KgSource,
-        AssistantTask,
+        AssistantTask, RegisteredModel, ModelVersion, Workflow, WorkflowRun,
     ):
         model.__table__.create(bind=engine)
     monkeypatch.setattr(

@@ -21,6 +21,7 @@ from src.api.routes import (
     mcp,
     memories,
     ml_lab,
+    model_registry,
     multimodal,
     neurosym,
     nlp,
@@ -68,6 +69,7 @@ api_router.include_router(reasoning.router)
 api_router.include_router(neurosym.router)
 api_router.include_router(multimodal.router)
 api_router.include_router(ml_lab.router)
+api_router.include_router(model_registry.router)
 api_router.include_router(dl_studio.router)
 api_router.include_router(dl_pretrained.router)
 api_router.include_router(dl_bridge.router)

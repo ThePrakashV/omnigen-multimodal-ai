@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from src.schemas.assistant import TaskRead
 from src.schemas.knowledge import FactRead
+from src.schemas.model_registry import ModelRead
 
 
 class ApprovalRead(BaseModel):
@@ -69,6 +70,9 @@ class PrivacyExport(BaseModel):
     consents: dict[str, bool]
     facts: list[FactRead]
     tasks: list[TaskRead]
+    models: list[ModelRead]
+    workflows: list[dict]
+    workflow_runs: list[dict]
 
 
 class PrivacyDeleteResult(BaseModel):
@@ -76,6 +80,8 @@ class PrivacyDeleteResult(BaseModel):
     consents: int
     facts: int
     tasks: int
+    models: int
+    workflows: int
 
 
 class VoiceStatus(BaseModel):

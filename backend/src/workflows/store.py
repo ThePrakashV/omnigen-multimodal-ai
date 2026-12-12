@@ -3,6 +3,7 @@
 Sync code (same pattern as src/plugins/service.py); async callers use asyncio.to_thread.
 """
 
+import json
 from datetime import datetime, timezone
 
 from sqlalchemy import delete, func, select
@@ -143,3 +144,27 @@ def delete_run(user_id: int, run_id: str) -> None:
     with db_session.SessionLocal() as db:
         db.delete(_own_run(db, user_id, run_id))
         db.commit()
+
+# ---------- privacy (Phase 34) ----------
+
+def export_all(user_id: int) -> dict:
+    """Saved workflows and run history of one user, JSON-safe."""
+    data = {"workflows": list_workflows(user_id), "runs": list_runs(user_id)}
+    return json.loads(json.dumps(data, default=str))
+
+
+def running_ids(user_id: int) -> list[str]:
+    with db_session.SessionLocal() as db:
+        return list(db.scalars(
+            select(WorkflowRun.id)
+            .where(WorkflowRun.user_id == user_id, WorkflowRun.status == "running")
+        ))
+
+
+def delete_all(user_id: int) -> int:
+    """Delete the runs and the workflows. Returns the number of workflows."""
+    with db_session.SessionLocal() as db:
+        db.execute(delete(WorkflowRun).where(WorkflowRun.user_id == user_id))
+        count = db.execute(delete(Workflow).where(Workflow.user_id == user_id)).rowcount
+        db.commit()
+    return count

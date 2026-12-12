@@ -10,6 +10,7 @@ from src.core.config import get_settings
 from src.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from src.knowledge import service as kg_service
 from src.knowledge import store as kg_store
+from src.model_registry.service import ModelRegistry, get_registry
 from src.models.user import User
 from src.schemas.security import (
     ApprovalList,
@@ -30,6 +31,8 @@ from src.schemas.security import (
 from src.security import store, voice_store, voiceprint
 from src.security.ratelimit import SlidingWindowLimiter
 from src.security.tool_guard import get_approval_store
+from src.workflows import store as workflow_store
+from src.workflows.executor import get_executor
 
 logger = logging.getLogger("omnigen.security.api")
 
@@ -171,8 +174,12 @@ async def set_my_consent(
 # ---------- privacy: export and delete ----------
 
 @router.get("/privacy/export", response_model=PrivacyExport)
-async def export_my_data(current_user: User = Depends(get_current_user)) -> PrivacyExport:
-    """Everything the security module stores about me, my knowledge graph and my tasks."""
+async def export_my_data(
+    current_user: User = Depends(get_current_user),
+    registry: ModelRegistry = Depends(get_registry),
+) -> PrivacyExport:
+    """My security data, knowledge graph, tasks, registered models and workflows."""
+    workflows = await asyncio.to_thread(workflow_store.export_all, current_user.id)
     data = await asyncio.to_thread(store.export_user_data, current_user.id)
     return PrivacyExport(
         events=[SecurityEventRead(**row) for row in data["events"]],
@@ -180,27 +187,46 @@ async def export_my_data(current_user: User = Depends(get_current_user)) -> Priv
         consents=data["consents"],
         facts=await asyncio.to_thread(kg_store.export_all, current_user.id),
         tasks=await asyncio.to_thread(assistant_service.export_all, current_user.id),
+        models=await asyncio.to_thread(registry.export_all, current_user.id),
+        workflows=workflows["workflows"],
+        workflow_runs=workflows["runs"],
     )
 
 
 @router.delete("/privacy/data", response_model=PrivacyDeleteResult)
 async def delete_my_data(
     current_user: User = Depends(get_current_user),
+    registry: ModelRegistry = Depends(get_registry),
 ) -> PrivacyDeleteResult:
-    """Delete my security events, consents, voiceprint, knowledge graph and tasks.
+    """Delete my security events, consents, voiceprint, knowledge graph, tasks,
+    registered models and workflows.
 
-    Memories and documents stay. The audit trail stays.
+    Memories, documents, DL Studio exports and training history stay. The audit trail stays.
     """
     # Stop a running extraction first, so it cannot write facts back
     kg_service.cancel_job(current_user.id)
     facts = await asyncio.to_thread(kg_store.delete_all, current_user.id)
     tasks = await asyncio.to_thread(assistant_service.delete_all, current_user.id)
+    models = await asyncio.to_thread(registry.delete_all, current_user.id)
+    # Stop a running workflow first, so it does not keep working on deleted data
+    for run_id in await asyncio.to_thread(workflow_store.running_ids, current_user.id):
+        try:
+            await get_executor().cancel(current_user.id, run_id)
+        except NotFoundError:
+            pass  # it finished in the meantime
+    workflows = await asyncio.to_thread(workflow_store.delete_all, current_user.id)
     counts = await asyncio.to_thread(store.delete_user_data, current_user.id)
     if facts:
         await _audit(current_user.id, "privacy_delete", "knowledge_graph", f"facts={facts}")
     if tasks:
         await _audit(current_user.id, "privacy_delete", "assistant_tasks", f"tasks={tasks}")
-    return PrivacyDeleteResult(**counts, facts=facts, tasks=tasks)
+    if models:
+        await _audit(current_user.id, "privacy_delete", "model_registry", f"models={models}")
+    if workflows:
+        await _audit(current_user.id, "privacy_delete", "workflows", f"workflows={workflows}")
+    return PrivacyDeleteResult(
+        **counts, facts=facts, tasks=tasks, models=models, workflows=workflows
+    )
 
 
 # ---------- admin ----------
