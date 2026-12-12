@@ -4,6 +4,7 @@ from src.api.routes import (
     admin_overview,
     agents,
     analysis,
+    assistant,
     audio,
     auth,
     cache_stats,
@@ -56,6 +57,7 @@ api_router.include_router(audio.router)
 api_router.include_router(tts.router)
 api_router.include_router(analysis.router)
 api_router.include_router(agents.router)
+api_router.include_router(assistant.router)
 api_router.include_router(team.router)
 api_router.include_router(collab.router)
 api_router.include_router(mcp.router)

@@ -142,7 +142,7 @@ export const exportMyData = (token: string) =>
   call<Record<string, unknown>>("/privacy/export", token);
 
 export const deleteMyData = (token: string) =>
-  call<{ events: number; consents: number; facts: number }>("/privacy/data", token, {
+  call<{ events: number; consents: number; facts: number; tasks: number }>("/privacy/data", token, {
     method: "DELETE",
   });
 

@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, File, Path, Query, UploadFile
 
 from src.api.deps import get_current_user, require_role
+from src.assistant import service as assistant_service
 from src.core.config import get_settings
 from src.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from src.knowledge import service as kg_service
@@ -171,13 +172,14 @@ async def set_my_consent(
 
 @router.get("/privacy/export", response_model=PrivacyExport)
 async def export_my_data(current_user: User = Depends(get_current_user)) -> PrivacyExport:
-    """Everything the security module stores about me, and my knowledge graph."""
+    """Everything the security module stores about me, my knowledge graph and my tasks."""
     data = await asyncio.to_thread(store.export_user_data, current_user.id)
     return PrivacyExport(
         events=[SecurityEventRead(**row) for row in data["events"]],
         audit=[AuditRead(**row) for row in data["audit"]],
         consents=data["consents"],
         facts=await asyncio.to_thread(kg_store.export_all, current_user.id),
+        tasks=await asyncio.to_thread(assistant_service.export_all, current_user.id),
     )
 
 
@@ -185,17 +187,20 @@ async def export_my_data(current_user: User = Depends(get_current_user)) -> Priv
 async def delete_my_data(
     current_user: User = Depends(get_current_user),
 ) -> PrivacyDeleteResult:
-    """Delete my security events, consents, voiceprint and knowledge graph.
+    """Delete my security events, consents, voiceprint, knowledge graph and tasks.
 
     Memories and documents stay. The audit trail stays.
     """
     # Stop a running extraction first, so it cannot write facts back
     kg_service.cancel_job(current_user.id)
     facts = await asyncio.to_thread(kg_store.delete_all, current_user.id)
+    tasks = await asyncio.to_thread(assistant_service.delete_all, current_user.id)
     counts = await asyncio.to_thread(store.delete_user_data, current_user.id)
     if facts:
         await _audit(current_user.id, "privacy_delete", "knowledge_graph", f"facts={facts}")
-    return PrivacyDeleteResult(**counts, facts=facts)
+    if tasks:
+        await _audit(current_user.id, "privacy_delete", "assistant_tasks", f"tasks={tasks}")
+    return PrivacyDeleteResult(**counts, facts=facts, tasks=tasks)
 
 
 # ---------- admin ----------

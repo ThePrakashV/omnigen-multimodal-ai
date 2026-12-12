@@ -1,13 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import AppNav from "@/components/AppNav";
+import TaskPanel from "@/components/TaskPanel";
+import { button, field } from "@/components/knowledge/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useChatSocket } from "@/hooks/useChatSocket";
 import { useSpeech } from "@/hooks/useSpeech";
+import { useTasks } from "@/hooks/useTasks";
 import { useVoiceControl } from "@/hooks/useVoiceControl";
+import { ApiError } from "@/lib/api";
+import { sendCommand, type AssistantTask } from "@/lib/assistantApi";
 import type { VoicePhase } from "@/lib/voiceTypes";
+
+const BRIEF_COMMAND = "daily brief";
+
+interface Exchange {
+  id: number;
+  text: string;
+  reply: string;
+}
 
 const PHASE_TEXT: Record<VoicePhase, string> = {
   idle: 'Waiting for "Hey OmniGen"',
@@ -40,6 +53,9 @@ export default function AssistantPage() {
   } = useSpeech({ token, onAuthExpired: handleAuthExpired });
 
   const [notice, setNotice] = useState<string | null>(null);
+  const [exchanges, setExchanges] = useState<Exchange[]>([]);
+  const [typed, setTyped] = useState("");
+  const exchangeIdRef = useRef(0);
   // true while an answer to a spoken command is on its way: it is read aloud
   const pendingSpeakRef = useRef(false);
   const prevStreamingRef = useRef(false);
@@ -51,17 +67,65 @@ export default function AssistantPage() {
     messagesRef.current = messages;
   });
 
+  const announce = useCallback(
+    (due: AssistantTask[]) => {
+      void speak({ text: due.map((t) => `Reminder: ${t.title}.`).join(" ").slice(0, 1000) });
+    },
+    [speak],
+  );
+  const {
+    tasks,
+    alerts,
+    error: taskError,
+    reload,
+    dismiss,
+    add,
+    setDone,
+    remove,
+  } = useTasks({ token, onAuthExpired: handleAuthExpired, onDue: announce });
+
+  // A spoken or typed sentence: task commands are answered by the server without the
+  // LLM, everything else goes to the normal chat (with saved memories).
   const handleCommand = useCallback(
-    (text: string) => {
+    async (text: string) => {
+      if (!token) return;
       setNotice(null);
-      if (send(text)) {
+      try {
+        const result = await sendCommand(token, text.slice(0, 500));
+        if (result.handled) {
+          pendingSpeakRef.current = false;
+          exchangeIdRef.current += 1;
+          const entry = { id: exchangeIdRef.current, text, reply: result.reply };
+          setExchanges((prev) => [...prev, entry].slice(-5));
+          void speak({ text: result.reply.slice(0, 1000) });
+          void reload();
+          return;
+        }
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          handleAuthExpired();
+          return;
+        }
+        // Not sent to the chat: it may have been a task command
+        setNotice(err instanceof Error ? err.message : "Command anuppa mudiyala.");
+        return;
+      }
+      if (send(text, undefined, false, true)) {
         pendingSpeakRef.current = true;
       } else {
         setNotice("Command anuppa mudiyala (chat busy illa connection illa).");
       }
     },
-    [send],
+    [token, send, speak, reload, handleAuthExpired],
   );
+
+  function submitTyped(event: FormEvent) {
+    event.preventDefault();
+    const text = typed.trim();
+    if (!text) return;
+    setTyped("");
+    void handleCommand(text);
+  }
 
   // Barge-in: the user starts to speak while OmniGen is talking -> stop the sound.
   const handleSpeechStart = useCallback(() => {
@@ -107,7 +171,7 @@ export default function AssistantPage() {
   }
 
   const listening = voice.state === "listening";
-  const errors = [voice.error, chatError, speechError, notice].filter(
+  const errors = [voice.error, chatError, speechError, taskError, notice].filter(
     (item): item is string => Boolean(item),
   );
 
@@ -170,6 +234,39 @@ export default function AssistantPage() {
         )}
       </section>
 
+      {alerts.map((task) => (
+        <div
+          key={task.id}
+          role="alert"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-indigo-500 bg-indigo-950 p-3 text-sm"
+        >
+          <span className="min-w-0 flex-1 break-words">Reminder: {task.title}</span>
+          <button className={button} onClick={() => void setDone(task.id, true)}>
+            Done
+          </button>
+          <button className={button} onClick={() => dismiss(task.id)}>
+            Close
+          </button>
+        </div>
+      ))}
+
+      <form onSubmit={submitTyped} className="flex flex-wrap gap-2">
+        <input
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          maxLength={500}
+          placeholder="Type: remind me in 10 minutes to drink water"
+          aria-label="Command"
+          className={`${field} min-w-0 flex-1`}
+        />
+        <button type="submit" className={button} disabled={!typed.trim()}>
+          Send
+        </button>
+        <button type="button" className={button} onClick={() => void handleCommand(BRIEF_COMMAND)}>
+          Daily brief
+        </button>
+      </form>
+
       {errors.length > 0 && (
         <div className="flex flex-col gap-1 rounded-lg border border-amber-700 bg-amber-950 p-3 text-sm text-amber-200">
           {errors.map((item) => (
@@ -177,6 +274,24 @@ export default function AssistantPage() {
           ))}
         </div>
       )}
+
+      {exchanges.length > 0 && (
+        <section aria-label="Task replies" className="flex flex-col gap-2">
+          {exchanges.map((item) => (
+            <div key={item.id} className="rounded-xl border border-slate-800 px-3 py-2 text-sm">
+              <p className="text-slate-400">{item.text}</p>
+              <p>{item.reply}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <TaskPanel
+        tasks={tasks}
+        onAdd={add}
+        onDone={(taskId, done) => void setDone(taskId, done)}
+        onDelete={(taskId) => void remove(taskId)}
+      />
 
       <section className="flex flex-col gap-2">
         {messages.slice(-8).map((m) => (
