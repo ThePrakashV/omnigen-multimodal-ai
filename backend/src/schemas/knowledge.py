@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-FactStatus = Literal["pending", "approved", "rejected"]
+FactStatus = Literal["pending", "approved", "rejected", "superseded"]
 SourceType = Literal["memory", "document"]
 
 
@@ -48,3 +48,43 @@ class FactRead(BaseModel):
 class FactList(BaseModel):
     items: list[FactRead]
     total: int
+
+class FactUpdate(BaseModel):
+    """Only the fields that are sent are changed."""
+
+    subject: str | None = Field(default=None, max_length=100)
+    predicate: str | None = Field(default=None, max_length=30)
+    object: str | None = Field(default=None, max_length=100)
+    object_type: str | None = Field(default=None, max_length=20)
+
+
+class EntityRead(BaseModel):
+    id: int
+    name: str
+    type: str
+
+
+class EntityList(BaseModel):
+    items: list[EntityRead]
+
+
+class GraphView(BaseModel):
+    center: EntityRead
+    nodes: list[EntityRead]
+    edges: list[FactRead]
+    truncated: bool
+
+
+class Conflict(BaseModel):
+    subject: str
+    predicate: str
+    facts: list[FactRead]
+
+
+class ConflictList(BaseModel):
+    items: list[Conflict]
+
+
+class ResolveResult(BaseModel):
+    kept: FactRead
+    superseded: list[int]

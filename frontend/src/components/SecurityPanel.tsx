@@ -183,7 +183,9 @@ export default function SecurityPanel({ token, isAdmin, onAuthExpired }: Props) 
     setConfirmDelete(false);
     try {
       const counts = await deleteMyData(token);
-      setNotice(`Deleted: ${counts.events} events, ${counts.consents} consents.`);
+      setNotice(
+        `Deleted: ${counts.events} events, ${counts.consents} consents, ${counts.facts} facts.`,
+      );
       setOffset(0);
       refresh();
     } catch (err) {
@@ -294,8 +296,8 @@ export default function SecurityPanel({ token, isAdmin, onAuthExpired }: Props) 
 
       <Section title="Privacy">
         <p className="mb-3 text-xs text-slate-400">
-          Security module store pannadhu mattum: events, consents, voiceprint. Delete pannaalum
-          audit history irukkum.
+          Events, consents, voiceprint, knowledge graph facts. Delete pannaalum audit history,
+          memories, documents irukkum.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button className={button} onClick={() => void download()}>

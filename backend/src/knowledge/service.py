@@ -38,6 +38,13 @@ def reset_jobs() -> None:
     _jobs.clear()
 
 
+def cancel_job(user_id: int) -> None:
+    """Stop this user's running job: nothing more is saved."""
+    job = _jobs.get(user_id)
+    if job and job["status"] == "running":
+        job["cancelled"] = True
+
+
 def job_status(user_id: int) -> dict:
     return dict(_jobs.get(user_id) or _new_job("idle"))
 
@@ -112,7 +119,11 @@ async def start_job(
             _jobs[user_id] = previous
         raise
     end = offset + len(passages)
-    _jobs[user_id].update(total=len(passages), next_offset=end if end < total else None)
+    _jobs[user_id].update(
+        offset=offset,
+        total=len(passages),
+        next_offset=end if end < total else None,
+    )
     return passages
 
 
@@ -126,8 +137,14 @@ async def run_job(
     job = _jobs[user_id]
     from_memory = source_type == store.SOURCE_MEMORY
     screen = screen_memory_text if from_memory else screen_document_text
+    stopped = False
     try:
         for source_id, text in passages:
+            if job.get("cancelled"):
+                job["message"] = "Stopped: your graph data was deleted"
+                job["next_offset"] = None
+                stopped = True
+                break
             text = text[:MAX_PASSAGE_CHARS]
             try:
                 # Phase 26: a passage that looks like instructions is not sent to the model
@@ -136,18 +153,27 @@ async def run_job(
                 else:
                     facts = await extractor.extract(text, allow_self=from_memory)
                     job["added"] += await asyncio.to_thread(
-                        store.save_facts, user_id, source_type, source_id, text, facts
+                        store.save_facts,
+                        user_id,
+                        source_type,
+                        source_id,
+                        text,
+                        facts,
+                        lambda: job.get("cancelled", False),
                     )
             except OmniGenError as exc:
                 job["message"] = exc.message
                 job["failed"] += 1
-                # Ollama down: the other passages would fail the same way
+                # Ollama down: the other passages would fail the same way.
+                # Continue from this passage next time, so none is lost.
+                job["next_offset"] = job["offset"] + job["done"]
+                stopped = True
                 break
             except Exception:
                 logger.exception("Extraction failed for one passage")
                 job["failed"] += 1
             job["done"] += 1
-        job["status"] = "failed" if job["failed"] and not job["done"] else "finished"
+        job["status"] = "failed" if stopped else "finished"
     except BaseException:
         job["status"] = "failed"
         raise

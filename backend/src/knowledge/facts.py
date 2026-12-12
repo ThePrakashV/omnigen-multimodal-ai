@@ -36,7 +36,7 @@ ENTITY_TYPES = (
 
 # The entity that stands for the owner of the notes ("I", "my", "naan")
 SELF_KEY = "user"
-_SELF_WORDS = {"i", "me", "my", "myself", "user", "the user", "naan", "nan", "en"}
+SELF_WORDS = {"i", "me", "my", "myself", "user", "the user", "naan", "nan", "en"}
 
 MAX_NAME = 100
 MAX_FACTS_PER_PASSAGE = 10
@@ -104,7 +104,7 @@ def parse_facts(raw: str, source_text: str, allow_self: bool) -> list[Fact]:
             kind = clean_name(item.get(f"{side}_type")).lower()
             if kind not in ENTITY_TYPES:
                 kind = "other"
-            if name.casefold() in _SELF_WORDS:
+            if name.casefold() in SELF_WORDS:
                 if not allow_self:
                     break
                 name, kind = SELF_KEY, "person"

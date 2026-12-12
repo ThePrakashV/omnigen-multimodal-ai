@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from src.schemas.knowledge import FactRead
+
 
 class ApprovalRead(BaseModel):
     id: str
@@ -64,11 +66,13 @@ class PrivacyExport(BaseModel):
     events: list[SecurityEventRead]
     audit: list[AuditRead]
     consents: dict[str, bool]
+    facts: list[FactRead]
 
 
 class PrivacyDeleteResult(BaseModel):
     events: int
     consents: int
+    facts: int
 
 
 class VoiceStatus(BaseModel):

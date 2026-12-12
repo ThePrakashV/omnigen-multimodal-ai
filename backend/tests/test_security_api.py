@@ -11,6 +11,7 @@ from src.api.deps import get_current_user
 from src.api.routes import security as security_route
 from src.core.exceptions import register_exception_handlers
 from src.db import session as db_session
+from src.models.knowledge import KgEntity, KgRelation, KgSource
 from src.models.security import AuditLog, ConsentRecord, SecurityEvent, VoiceProfile
 from src.security import store, tool_guard
 
@@ -33,7 +34,9 @@ def clean(monkeypatch):
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
-    for model in (SecurityEvent, AuditLog, ConsentRecord, VoiceProfile):
+    for model in (
+        SecurityEvent, AuditLog, ConsentRecord, VoiceProfile, KgEntity, KgRelation, KgSource
+    ):
         model.__table__.create(bind=engine)
     monkeypatch.setattr(
         db_session, "SessionLocal", sessionmaker(bind=engine, autoflush=False, autocommit=False)
@@ -203,7 +206,7 @@ def test_delete_my_data_removes_mine_and_keeps_other_users_data(monkeypatch):
     store.set_consent(7, "voice_biometrics", True)
     response = client.delete("/security/privacy/data")
     assert response.status_code == 200
-    assert response.json() == {"events": 1, "consents": 1}
+    assert response.json() == {"events": 1, "consents": 1, "facts": 0}
     assert client.get("/security/events").json()["total"] == 0
     assert len(store.list_events(8)) == 1
     assert "privacy_delete" in [r["action"] for r in store.list_audit(7)]

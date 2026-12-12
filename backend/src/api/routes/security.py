@@ -7,6 +7,8 @@ from fastapi import APIRouter, Depends, File, Path, Query, UploadFile
 from src.api.deps import get_current_user, require_role
 from src.core.config import get_settings
 from src.core.exceptions import BadRequestError, ForbiddenError, NotFoundError
+from src.knowledge import service as kg_service
+from src.knowledge import store as kg_store
 from src.models.user import User
 from src.schemas.security import (
     ApprovalList,
@@ -169,12 +171,13 @@ async def set_my_consent(
 
 @router.get("/privacy/export", response_model=PrivacyExport)
 async def export_my_data(current_user: User = Depends(get_current_user)) -> PrivacyExport:
-    """Everything the security module stores about me."""
+    """Everything the security module stores about me, and my knowledge graph."""
     data = await asyncio.to_thread(store.export_user_data, current_user.id)
     return PrivacyExport(
         events=[SecurityEventRead(**row) for row in data["events"]],
         audit=[AuditRead(**row) for row in data["audit"]],
         consents=data["consents"],
+        facts=await asyncio.to_thread(kg_store.export_all, current_user.id),
     )
 
 
@@ -182,9 +185,17 @@ async def export_my_data(current_user: User = Depends(get_current_user)) -> Priv
 async def delete_my_data(
     current_user: User = Depends(get_current_user),
 ) -> PrivacyDeleteResult:
-    """Delete my security events, consents and voiceprint. The audit trail stays."""
+    """Delete my security events, consents, voiceprint and knowledge graph.
+
+    Memories and documents stay. The audit trail stays.
+    """
+    # Stop a running extraction first, so it cannot write facts back
+    kg_service.cancel_job(current_user.id)
+    facts = await asyncio.to_thread(kg_store.delete_all, current_user.id)
     counts = await asyncio.to_thread(store.delete_user_data, current_user.id)
-    return PrivacyDeleteResult(**counts)
+    if facts:
+        await _audit(current_user.id, "privacy_delete", "knowledge_graph", f"facts={facts}")
+    return PrivacyDeleteResult(**counts, facts=facts)
 
 
 # ---------- admin ----------

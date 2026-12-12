@@ -14,6 +14,7 @@ from src.api.deps import get_current_user
 from src.api.routes import security as security_route
 from src.core.exceptions import register_exception_handlers
 from src.db import session as db_session
+from src.models.knowledge import KgEntity, KgRelation, KgSource
 from src.models.security import AuditLog, ConsentRecord, SecurityEvent, VoiceProfile
 from src.security import store, voice_store
 from src.security import voiceprint as vp
@@ -66,7 +67,9 @@ def clean(monkeypatch):
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
-    for model in (SecurityEvent, AuditLog, ConsentRecord, VoiceProfile):
+    for model in (
+        SecurityEvent, AuditLog, ConsentRecord, VoiceProfile, KgEntity, KgRelation, KgSource
+    ):
         model.__table__.create(bind=engine)
     monkeypatch.setattr(
         db_session, "SessionLocal", sessionmaker(bind=engine, autoflush=False, autocommit=False)
