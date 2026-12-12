@@ -18,6 +18,7 @@ const LINKS = [
   { href: "/multimodal", label: "Multimodal" },
   { href: "/ml-lab", label: "ML Lab" },
   { href: "/dl-studio", label: "DL Studio" },
+  { href: "/knowledge", label: "Knowledge" },
   { href: "/security", label: "Security" },
 ];
 
