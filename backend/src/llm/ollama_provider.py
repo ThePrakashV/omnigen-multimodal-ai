@@ -39,6 +39,19 @@ class OllamaProvider(LLMProvider):
         except httpx.HTTPError:
             return False
 
+    async def list_models(self) -> list[str] | None:
+        """Names of the installed chat models. None if Ollama cannot be reached."""
+        try:
+            async with self._client(httpx.Timeout(3.0)) as client:
+                response = await client.get("/api/tags")
+                response.raise_for_status()
+                items = response.json().get("models", [])
+        except (httpx.HTTPError, ValueError, AttributeError):
+            return None
+        names = [item.get("name", "") for item in items if isinstance(item, dict)]
+        # Embedding models (nomic-embed-text) cannot chat
+        return sorted(name for name in names if name and "embed" not in name.lower())
+
     async def stream(
         self, messages: list[ChatMessage], model: str | None = None
     ) -> AsyncIterator[str]:

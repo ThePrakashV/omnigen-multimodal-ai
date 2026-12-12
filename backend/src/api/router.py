@@ -8,6 +8,7 @@ from src.api.routes import (
     auth,
     cache_stats,
     chat,
+    collab,
     conversations,
     dl_bridge,
     dl_pretrained,
@@ -55,6 +56,7 @@ api_router.include_router(tts.router)
 api_router.include_router(analysis.router)
 api_router.include_router(agents.router)
 api_router.include_router(team.router)
+api_router.include_router(collab.router)
 api_router.include_router(mcp.router)
 api_router.include_router(utcp.router)
 api_router.include_router(reasoning.router)

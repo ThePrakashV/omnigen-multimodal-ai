@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/images", label: "Images" },
   { href: "/data", label: "Data" },
   { href: "/agents", label: "Agents" },
+  { href: "/collab", label: "Multi-Model" },
   { href: "/voice", label: "Voice" },
   { href: "/assistant", label: "Assistant" },
   { href: "/reasoning", label: "Reasoning" },
