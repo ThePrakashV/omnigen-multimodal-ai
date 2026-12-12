@@ -20,6 +20,8 @@ interface Options {
   onAuthExpired: () => void;
   // Called for every agent_status frame.
   onEvent: (frame: AgentFrame) => void;
+  // Phase 30: another frame type with a run_id, for example "workflow_status".
+  frameType?: string;
 }
 
 function parseFrame(raw: string): Record<string, unknown> | null {
@@ -38,7 +40,12 @@ function parseFrame(raw: string): Record<string, unknown> | null {
   return null;
 }
 
-export function useAgentEvents({ token, onAuthExpired, onEvent }: Options) {
+export function useAgentEvents({
+  token,
+  onAuthExpired,
+  onEvent,
+  frameType = "agent_status",
+}: Options) {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [attemptKey, setAttemptKey] = useState(0);
 
@@ -109,7 +116,7 @@ export function useAgentEvents({ token, onAuthExpired, onEvent }: Options) {
           }
           return;
         }
-        if (type === "agent_status" && typeof frame.run_id === "string") {
+        if (type === frameType && typeof frame.run_id === "string") {
           onEventRef.current(frame as unknown as AgentFrame);
         }
       };
@@ -144,7 +151,7 @@ export function useAgentEvents({ token, onAuthExpired, onEvent }: Options) {
       if (timer) clearTimeout(timer);
       socket?.close(1000, "client cleanup");
     };
-  }, [token, attemptKey]);
+  }, [token, attemptKey, frameType]);
 
   // Manual reconnect (used after close code 4001).
   const reconnect = useCallback(() => {

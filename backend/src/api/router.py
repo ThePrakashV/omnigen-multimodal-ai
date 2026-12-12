@@ -35,6 +35,7 @@ from src.api.routes import (
     utcp,
     vision,
     voice_ws,
+    workflows,
     ws,
 )
 
@@ -72,5 +73,6 @@ api_router.include_router(dl_pretrained.router)
 api_router.include_router(dl_bridge.router)
 api_router.include_router(admin_overview.router)
 api_router.include_router(security.router)
+api_router.include_router(workflows.router)
 api_router.include_router(voice_ws.router)
 api_router.include_router(ws.router)

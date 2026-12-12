@@ -3,6 +3,7 @@ from src.models.knowledge import KgEntity, KgRelation, KgSource
 from src.models.memory import Memory
 from src.models.plugins import PluginInstall, PluginPackage
 from src.models.user import User
+from src.models.workflow import Workflow, WorkflowRun
 
 __all__ = [
     "AssistantTask",
@@ -13,4 +14,6 @@ __all__ = [
     "PluginInstall",
     "PluginPackage",
     "User",
+    "Workflow",
+    "WorkflowRun",
 ]
