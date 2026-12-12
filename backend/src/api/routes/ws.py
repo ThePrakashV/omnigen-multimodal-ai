@@ -12,6 +12,7 @@ from src.cache import cag
 from src.core.config import get_settings
 from src.core.exceptions import BadRequestError, OmniGenError, UnauthorizedError
 from src.core.security import decode_access_token
+from src.knowledge import context as kg_context
 from src.llm.registry import get_provider
 from src.memory import long_term, short_term
 from src.rag import service as rag_service
@@ -85,19 +86,28 @@ async def _run_chat(
             messages = (history + request.messages)[-MAX_CONTEXT_MESSAGES:]
 
         # Phase 7B: MAG. Recalled long-term memories go in a system message (normal chat only).
+        # Phase 32D: approved graph facts are recalled in normal chat AND document mode.
         memory_hits: list[dict] = []
-        if use_memory and not use_rag and request.messages[-1].role == "user":
-            memory_hits = await long_term.recall_for_chat(
-                user_id, request.messages[-1].content, get_embedder()
-            )
-            if memory_hits:
-                memory_message = ChatMessage(
-                    role="system", content=long_term.build_memory_prompt(memory_hits)
+        fact_hits: list[dict] = []
+        facts_block = ""
+        if use_memory and request.messages[-1].role == "user":
+            question = request.messages[-1].content
+            fact_hits = await kg_context.recall_facts(user_id, question)
+            facts_block = kg_context.build_facts_prompt(fact_hits)
+            if not use_rag:
+                memory_hits = await long_term.recall_for_chat(
+                    user_id, question, get_embedder()
                 )
-                messages = [memory_message] + messages
+                blocks = [facts_block] if facts_block else []
+                if memory_hits:
+                    blocks.append(long_term.build_memory_prompt(memory_hits))
+                if blocks:
+                    system = ChatMessage(role="system", content="\n\n".join(blocks))
+                    messages = [system] + messages
 
         # Phase 7A: CAG. Normal chat only, because document answers depend on the documents.
-        # The memory message is part of `messages`, so changed memories give a new cache key.
+        # That system message is part of `messages`, so changed memories or facts give a new
+        # cache key.
         cache_key: str | None = None
         cached: str | None = None
         if not use_rag:
@@ -113,6 +123,11 @@ async def _run_chat(
             await manager.send(
                 websocket,
                 {"type": "memory_used", "id": request_id, "memories": memory_hits},
+            )
+        if fact_hits:
+            await manager.send(
+                websocket,
+                {"type": "facts_used", "id": request_id, "facts": fact_hits},
             )
 
         answer_parts: list[str] = []
@@ -132,7 +147,7 @@ async def _run_chat(
                 except ValueError:
                     raise BadRequestError("Document Q&A needs a registered user")
                 messages, hits = await rag_service.prepare_rag(
-                    numeric_user, messages, get_embedder(), doc_ids
+                    numeric_user, messages, get_embedder(), doc_ids, facts_block
                 )
                 await manager.send(
                     websocket,

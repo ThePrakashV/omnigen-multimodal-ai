@@ -99,8 +99,9 @@ export default function ChatPage() {
 
   const provider = selectedProvider ?? providers?.default ?? "";
   const ragActive = useRag && readyDocs > 0;
-  // The backend uses memories only in normal chat, not in document (RAG) mode.
-  const memoryActive = useMemory && memoryCount > 0 && !ragActive;
+  // The backend uses saved memories only in normal chat. Approved graph facts are used
+  // in both normal and document (RAG) mode, so the flag is always sent when ticked.
+  const memoryActive = useMemory;
 
   // Not logged in -> go to login.
   useEffect(() => {
@@ -337,6 +338,21 @@ export default function ChatPage() {
                       </details>
                     )}
 
+                    {m.facts && m.facts.length > 0 && (
+                      <details className="mt-2 border-t border-slate-700 pt-2 text-xs text-slate-300">
+                        <summary className="cursor-pointer text-slate-400">
+                          Facts used ({m.facts.length})
+                        </summary>
+                        <ul className="mt-1 space-y-1">
+                          {m.facts.map((fact) => (
+                            <li key={fact.id} className="text-slate-400">
+                              {fact.text}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+
                     {m.sources && m.sources.length > 0 && (
                       <details className="mt-2 border-t border-slate-700 pt-2 text-xs text-slate-300">
                         <summary className="cursor-pointer text-slate-400">
@@ -404,15 +420,15 @@ export default function ChatPage() {
                 type="checkbox"
                 checked={useMemory}
                 onChange={(e) => setUseMemory(e.target.checked)}
-                disabled={streaming || memoryCount === 0}
+                disabled={streaming}
               />
               <span>
-                Memory use pannu
+                Memory + approved facts use pannu
                 {memoryCount === 0 && (
                   <span className="text-slate-500"> · memory illa</span>
                 )}
-                {memoryCount > 0 && ragActive && (
-                  <span className="text-slate-500"> · RAG on-la memory use aagaadhu</span>
+                {ragActive && (
+                  <span className="text-slate-500"> · RAG on-la facts mattum</span>
                 )}
               </span>
             </label>

@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from src.knowledge import context as kg_context
 from src.memory import long_term
 from src.rag import service as rag_service
 from src.rag.embedder import Embedder
@@ -123,10 +124,14 @@ async def _rag_search(ctx: ToolContext, text: str) -> str:
 # ---------- saved notes (Phase 7 long-term memory) ----------
 
 async def _memory_search(ctx: ToolContext, text: str) -> str:
-    hits = await long_term.recall(ctx.user_id, text[:500], ctx.embedder)
-    if not hits:
-        return "No saved notes matched."
-    return long_term.build_memory_prompt(hits)
+    query = text[:500]
+    # Phase 32D: approved graph facts come first
+    facts = await kg_context.recall_facts(ctx.user_id, query)
+    blocks = [kg_context.build_facts_prompt(facts)] if facts else []
+    hits = await long_term.recall(ctx.user_id, query, ctx.embedder)
+    if hits:
+        blocks.append(long_term.build_memory_prompt(hits))
+    return "\n\n".join(blocks) or "No saved notes matched."
 
 
 TOOLS: dict[str, Tool] = {

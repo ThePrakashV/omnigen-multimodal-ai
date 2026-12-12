@@ -232,6 +232,13 @@ export interface ChatMessage {
   cached?: boolean;
   // Set only when long-term memories were added to the prompt (MAG).
   memories?: MemoryHit[];
+  // Set only when approved knowledge graph facts were added to the prompt (Phase 32D).
+  facts?: FactHit[];
+}
+
+export interface FactHit {
+  id: number;
+  text: string;
 }
 
 export type ConnectionStatus =
@@ -259,4 +266,5 @@ export type ServerFrame =
   | { type: "chat_error"; id?: string; code: string; message: string }
   | { type: "rag_sources"; id: string; sources: RagSource[] }
   | { type: "memory_used"; id: string; memories: MemoryHit[] }
+  | { type: "facts_used"; id: string; facts: FactHit[] }
   | DocStatusFrame;

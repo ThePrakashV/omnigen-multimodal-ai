@@ -160,6 +160,13 @@ export function useChatSocket({ token, onAuthExpired, onDocStatus }: Options) {
             ),
           );
           break;
+        case "facts_used":
+          updateMessages((prev) =>
+            prev.map((m) =>
+              m.id === frame.id ? { ...m, facts: frame.facts } : m,
+            ),
+          );
+          break;
         case "chat_token":
           updateMessages((prev) =>
             prev.map((m) =>
