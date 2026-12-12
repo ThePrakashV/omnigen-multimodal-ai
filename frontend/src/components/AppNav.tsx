@@ -18,6 +18,7 @@ const LINKS = [
   { href: "/multimodal", label: "Multimodal" },
   { href: "/ml-lab", label: "ML Lab" },
   { href: "/dl-studio", label: "DL Studio" },
+  { href: "/security", label: "Security" },
 ];
 
 export default function AppNav() {
