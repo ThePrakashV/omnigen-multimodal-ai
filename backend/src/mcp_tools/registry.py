@@ -11,6 +11,7 @@ from src.agents.tools import Tool
 from src.core.exceptions import OmniGenError
 from src.mcp_tools.adapter import to_agent_tools
 from src.mcp_tools.client import McpClient, get_mcp_client
+from src.plugins.registry import PluginRegistry, get_plugin_registry
 from src.utcp_tools.client import UTCP_URL_ENV, UtcpToolClient
 
 logger = logging.getLogger("omnigen.mcp.registry")
@@ -111,10 +112,11 @@ def get_utcp_registry() -> McpToolRegistry | None:
 async def mcp_tools_dependency(
     mcp_registry: McpToolRegistry = Depends(get_mcp_registry),
     utcp_registry: McpToolRegistry | None = Depends(get_utcp_registry),
+    plugin_registry: PluginRegistry = Depends(get_plugin_registry),
 ) -> None:
     """Router dependency for /agents and /team. It must never break the agents."""
     engine = get_agent_engine()
-    for registry in (mcp_registry, utcp_registry):
+    for registry in (mcp_registry, utcp_registry, plugin_registry):
         if registry is None:
             continue
         try:

@@ -192,6 +192,11 @@ class Settings(BaseSettings):
     security_login_max_attempts: int = Field(default=10, ge=0)
     security_login_window_seconds: float = Field(default=300.0, gt=0)
 
+    # Plugin Marketplace (Phase 29). plugins_dir is relative to omnigen\backend.
+    # Comma-separated host names that UTCP plugins may call.
+    plugins_dir: str = "plugins"
+    plugin_allowed_hosts: str = "127.0.0.1,localhost"
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

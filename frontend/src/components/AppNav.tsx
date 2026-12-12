@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/data", label: "Data" },
   { href: "/agents", label: "Agents" },
   { href: "/collab", label: "Multi-Model" },
+  { href: "/plugins", label: "Plugins" },
   { href: "/voice", label: "Voice" },
   { href: "/assistant", label: "Assistant" },
   { href: "/reasoning", label: "Reasoning" },

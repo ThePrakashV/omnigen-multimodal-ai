@@ -14,6 +14,8 @@ Modes (SECURITY_MODE):
   block - a sensitive tool needs the user's approval (60 s, then it is denied). Output that
           looks like a prompt injection is withheld.
 
+Phase 29: a plugin tool with more than "compute" permission needs approval in every mode.
+
 Everything is counted in omnigen_security_findings_total{kind,action}. Nothing here logs or
 returns the text of an input or an output: only tool names, kinds and rule ids.
 """
@@ -30,7 +32,7 @@ from src.security.approvals import (
     ApprovalStore,
 )
 from src.security.guard import FINDINGS
-from src.security.tool_policy import DEFAULT_POLICY
+from src.security.tool_policy import DEFAULT_POLICY, is_plugin_tool, is_trusted_plugin_tool
 from src.security.untrusted import SOURCE_TOOL, screen_untrusted
 from src.security.validator import MODE_BLOCK, MODE_OFF, ValidationPolicy
 
@@ -87,11 +89,15 @@ async def authorize_tool(user_id, tool_name: str, input_text: str) -> str | None
     """None = the tool may run. A string = refuse, and show this text as the observation."""
     settings = get_settings()
     mode = _mode(settings)
-    if mode == MODE_OFF or not DEFAULT_POLICY.needs_approval(tool_name):
+    # Phase 29: a plugin with more than "compute" permission is asked about in every mode
+    forced = is_plugin_tool(tool_name)
+    if forced and is_trusted_plugin_tool(tool_name):
+        return None
+    if not forced and (mode == MODE_OFF or not DEFAULT_POLICY.needs_approval(tool_name)):
         return None
     who = str(user_id)
 
-    if mode != MODE_BLOCK:
+    if not forced and mode != MODE_BLOCK:
         # flag mode: observe only, so old behaviour does not change
         _record(KIND_TOOL_APPROVAL, "flagged", who, tool_name)
         return None

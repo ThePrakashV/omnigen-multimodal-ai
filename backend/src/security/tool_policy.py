@@ -31,6 +31,25 @@ REMOTE_READ_TOOLS = frozenset(
 READ_PREFIXES: tuple[str, ...] = ()  # no name is trusted just because of how it starts
 
 
+# Phase 29: plugin tools. A plugin tool runs unasked only if the plugin registry listed it
+# (compute permission only); every other "plugin_" name needs approval in EVERY mode.
+PLUGIN_PREFIX = "plugin_"
+_trusted_plugin_tools: frozenset[str] = frozenset()
+
+
+def set_trusted_plugin_tools(names) -> None:
+    global _trusted_plugin_tools
+    _trusted_plugin_tools = frozenset(names)
+
+
+def is_plugin_tool(name) -> bool:
+    return isinstance(name, str) and name.startswith(PLUGIN_PREFIX)
+
+
+def is_trusted_plugin_tool(name) -> bool:
+    return name in _trusted_plugin_tools
+
+
 @dataclass(frozen=True)
 class ToolPolicy:
     read_tools: frozenset[str] = BUILTIN_READ_TOOLS | REMOTE_READ_TOOLS

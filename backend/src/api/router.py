@@ -23,6 +23,7 @@ from src.api.routes import (
     multimodal,
     neurosym,
     nlp,
+    plugins,
     rag,
     reasoning,
     security,
@@ -59,6 +60,7 @@ api_router.include_router(team.router)
 api_router.include_router(collab.router)
 api_router.include_router(mcp.router)
 api_router.include_router(utcp.router)
+api_router.include_router(plugins.router)
 api_router.include_router(reasoning.router)
 api_router.include_router(neurosym.router)
 api_router.include_router(multimodal.router)

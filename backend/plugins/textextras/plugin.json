@@ -1,0 +1,37 @@
+{
+  "id": "textextras",
+  "name": "Text Extras",
+  "version": "1.0.0",
+  "description": "Sample local plugin: reverse the words of a text, or shorten it.",
+  "type": "mcp_local",
+  "omnigen": { "min_version": "0.1.0" },
+  "permissions": ["compute"],
+  "config": {
+    "max_words": {
+      "type": "integer",
+      "default": 5,
+      "description": "Words kept by 'shorten'"
+    }
+  },
+  "tools": [
+    {
+      "name": "reverse_words",
+      "description": "Reverse the order of the words in a text.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "text": { "type": "string" } },
+        "required": ["text"]
+      }
+    },
+    {
+      "name": "shorten",
+      "description": "Keep only the first words of a text.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "text": { "type": "string" } },
+        "required": ["text"]
+      },
+      "config_keys": ["max_words"]
+    }
+  ]
+}
