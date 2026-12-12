@@ -207,10 +207,54 @@ Model weights are not stored in the repository. Run these inside `backend` with 
 | Speech-to-text | `python -c "from faster_whisper import download_model; download_model('base', output_dir='models/whisper-base')"` |
 | Text-to-speech | `python -m piper.download_voices --download-dir models\piper en_US-lessac-medium` |
 | Object detection | `python -c "from ultralytics import YOLO; YOLO('models/yolov8n.pt')"` |
-| Image generation | Run ComfyUI on port 8188 with the `sd_turbo.safetensors` checkpoint |
+| Image generation | See [Image generation with ComfyUI](#image-generation-with-comfyui) |
 | Monitoring | Add `GRAFANA_ADMIN_PASSWORD` to `.env`, then `docker compose -f docker-compose.monitoring.yml up -d` (Grafana on http://localhost:3001) |
 
 The microphone works on `http://localhost:3000`. Headphones are recommended so the speaker output does not trigger the wake phrase.
+
+### Image generation with ComfyUI
+
+ComfyUI is a separate server with its own virtual environment. OmniGen only talks to it over HTTP and WebSocket. The `ComfyUI/` folder is git-ignored.
+
+**1. Install** (from the project root, with the backend environment not active):
+
+```cmd
+git clone https://github.com/comfyanonymous/ComfyUI.git
+cd ComfyUI
+python -m venv venv
+venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install torch torchvision torchaudio
+pip install -r requirements.txt
+```
+
+ComfyUI's own documentation recommends Python 3.13, with 3.12 as a fallback. If the requirements fail to install on your Python version, create the `venv` with one of those.
+
+**2. Download the model** (about 5.2 GB):
+
+```cmd
+curl -L -o models\checkpoints\sd_turbo.safetensors https://huggingface.co/stabilityai/sd-turbo/resolve/main/sd_turbo.safetensors
+```
+
+SD-Turbo has its own license. Check https://stability.ai/license before any commercial use.
+
+**3. Start ComfyUI on CPU** and keep the window open:
+
+```cmd
+python main.py --cpu --port 8188
+```
+
+**4. Check:** open http://127.0.0.1:8188, then the OmniGen `/images` page. Enter a prompt and generate with the default settings.
+
+Next time, only these are needed:
+
+```cmd
+cd ComfyUI
+venv\Scripts\activate
+python main.py --cpu --port 8188
+```
+
+On a CPU the first image is slow because the model has to load. Close other heavy programs, since the model needs several GB of RAM. To use another checkpoint or address, set `COMFY_CHECKPOINT` or `COMFY_BASE_URL` in `backend\.env`.
 
 ## API
 
@@ -286,6 +330,8 @@ omnigen-multimodal-ai/
 | Chat does not answer | Start Ollama and check `ollama list` |
 | "Speech model not found" | Run the speech-to-text command under [Optional components](#optional-components) |
 | "Voice model not found" | Run the text-to-speech command |
+| "ComfyUI is not reachable" | Start ComfyUI (step 3 of the ComfyUI section) |
+| "Checkpoint ... was not found" | Put `sd_turbo.safetensors` in `ComfyUI\models\checkpoints`, then restart ComfyUI |
 | First answer is very slow | Normal on CPU while the model loads |
 | Port 6380 or 5432 already in use | Change the host port in `docker-compose.yml` and the matching URL in `.env` |
 
