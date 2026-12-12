@@ -39,6 +39,7 @@ from src.api.routes import (
     vision,
     voice_ws,
     workflows,
+    workspaces,
     ws,
 )
 
@@ -78,6 +79,7 @@ api_router.include_router(dl_bridge.router)
 api_router.include_router(admin_overview.router)
 api_router.include_router(security.router)
 api_router.include_router(workflows.router)
+api_router.include_router(workspaces.router)
 api_router.include_router(task_engine.router)
 api_router.include_router(simulations.router)
 api_router.include_router(voice_ws.router)

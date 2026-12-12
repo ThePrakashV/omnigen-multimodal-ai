@@ -21,6 +21,12 @@ from src.models.security import AuditLog, ConsentRecord, SecurityEvent, VoicePro
 from src.models.simulation import SimulationRun
 from src.models.task import TaskRun
 from src.models.workflow import Workflow, WorkflowRun
+from src.models.workspace import (
+    Workspace,
+    WorkspaceActivity,
+    WorkspaceItem,
+    WorkspaceMember,
+)
 from src.security import store, voice_store
 from src.security import voiceprint as vp
 from src.security.ratelimit import SlidingWindowLimiter
@@ -75,6 +81,7 @@ def clean(monkeypatch):
     for model in (
         SecurityEvent, AuditLog, ConsentRecord, VoiceProfile, KgEntity, KgRelation, KgSource,
         AssistantTask, RegisteredModel, ModelVersion, Workflow, WorkflowRun, TaskRun, SimulationRun,
+        Workspace, WorkspaceMember, WorkspaceItem, WorkspaceActivity,
     ):
         model.__table__.create(bind=engine)
     monkeypatch.setattr(

@@ -37,6 +37,7 @@ from src.tasks import store as task_store
 from src.tasks.engine import get_task_executor
 from src.workflows import store as workflow_store
 from src.workflows.executor import get_executor
+from src.workspaces import store as workspace_store
 
 logger = logging.getLogger("omnigen.security.api")
 
@@ -182,7 +183,8 @@ async def export_my_data(
     current_user: User = Depends(get_current_user),
     registry: ModelRegistry = Depends(get_registry),
 ) -> PrivacyExport:
-    """My security data, knowledge graph, tasks, task runs, simulations, registered models and workflows."""
+    """My security data, knowledge graph, tasks, task runs, simulations, registered models,
+    workflows and workspaces."""
     workflows = await asyncio.to_thread(workflow_store.export_all, current_user.id)
     data = await asyncio.to_thread(store.export_user_data, current_user.id)
     return PrivacyExport(
@@ -196,6 +198,7 @@ async def export_my_data(
         workflow_runs=workflows["runs"],
         task_runs=await asyncio.to_thread(task_store.export_all, current_user.id),
         simulations=await asyncio.to_thread(simulation_store.export_all, current_user.id),
+        workspaces=await asyncio.to_thread(workspace_store.export_all, current_user.id),
     )
 
 
@@ -205,8 +208,8 @@ async def delete_my_data(
     registry: ModelRegistry = Depends(get_registry),
 ) -> PrivacyDeleteResult:
     """Delete my security events, consents, voiceprint, knowledge graph, tasks,
-    registered models, workflows, task runs and
-    simulations.
+    registered models, workflows, task runs,
+    simulations and workspaces (owned ones are deleted for every member).
 
     Memories, documents, DL Studio exports and training history stay. The audit trail stays.
     """
@@ -230,6 +233,8 @@ async def delete_my_data(
         except NotFoundError:
             pass  # it finished in the meantime
     workflows = await asyncio.to_thread(workflow_store.delete_all, current_user.id)
+    # Phase 36: owned workspaces, memberships and my items in other workspaces
+    workspaces = await asyncio.to_thread(workspace_store.delete_all, current_user.id)
     counts = await asyncio.to_thread(store.delete_user_data, current_user.id)
     if facts:
         await _audit(current_user.id, "privacy_delete", "knowledge_graph", f"facts={facts}")
@@ -243,9 +248,11 @@ async def delete_my_data(
         await _audit(current_user.id, "privacy_delete", "task_runs", f"task_runs={task_runs}")
     if simulations:
         await _audit(current_user.id, "privacy_delete", "simulations", f"runs={simulations}")
+    if workspaces:
+        await _audit(current_user.id, "privacy_delete", "workspaces", f"owned={workspaces}")
     return PrivacyDeleteResult(
         **counts, facts=facts, tasks=tasks, models=models, workflows=workflows,
-        task_runs=task_runs, simulations=simulations,
+        task_runs=task_runs, simulations=simulations, workspaces=workspaces,
     )
 
 

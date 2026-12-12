@@ -7,6 +7,12 @@ from src.models.simulation import SimulationRun
 from src.models.task import TaskRun
 from src.models.user import User
 from src.models.workflow import Workflow, WorkflowRun
+from src.models.workspace import (
+    Workspace,
+    WorkspaceActivity,
+    WorkspaceItem,
+    WorkspaceMember,
+)
 
 __all__ = [
     "AssistantTask",
@@ -23,4 +29,8 @@ __all__ = [
     "User",
     "Workflow",
     "WorkflowRun",
+    "Workspace",
+    "WorkspaceActivity",
+    "WorkspaceItem",
+    "WorkspaceMember",
 ]

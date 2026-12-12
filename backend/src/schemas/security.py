@@ -75,6 +75,7 @@ class PrivacyExport(BaseModel):
     workflow_runs: list[dict]
     task_runs: list[dict]
     simulations: list[dict]
+    workspaces: dict
 
 
 class PrivacyDeleteResult(BaseModel):
@@ -86,6 +87,7 @@ class PrivacyDeleteResult(BaseModel):
     workflows: int
     task_runs: int
     simulations: int
+    workspaces: int
 
 
 class VoiceStatus(BaseModel):

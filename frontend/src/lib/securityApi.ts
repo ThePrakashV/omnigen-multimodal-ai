@@ -151,6 +151,7 @@ export const deleteMyData = (token: string) =>
     workflows: number;
     task_runs: number;
     simulations: number;
+    workspaces: number;
   }>("/privacy/data", token, { method: "DELETE" });
 
 export const fetchVoiceStatus = (token: string) =>
