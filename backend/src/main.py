@@ -12,6 +12,7 @@ from src.core.logging_config import setup_logging
 from src.db.session import init_db
 from src.monitoring.metrics import MetricsMiddleware, render_metrics
 from src.monitoring.tracing import setup_tracing
+from src.security.store import start_event_recording, stop_event_recording
 
 settings = get_settings()
 setup_logging(settings.log_level)
@@ -28,7 +29,16 @@ async def lifespan(app: FastAPI):
     except Exception:
         # One module failing must not crash the whole app
         logger.exception("Database init failed. App continues; DB endpoints return 503")
+    # Phase 26: store security findings in the database (a failure only means no history)
+    try:
+        start_event_recording()
+    except Exception:
+        logger.exception("Security event recording could not start")
     yield
+    try:
+        stop_event_recording()
+    except Exception:
+        logger.exception("Security event recording did not stop cleanly")
     logger.info("Shutting down %s", settings.app_name)
 
 

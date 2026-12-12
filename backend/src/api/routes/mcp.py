@@ -7,6 +7,7 @@ from src.api.deps import get_current_user
 from src.core.exceptions import OmniGenError
 from src.mcp_tools.adapter import agent_tool_name
 from src.mcp_tools.client import CALL_TIMEOUT_SECONDS, McpClient, get_mcp_client
+from src.models.user import User
 from src.schemas.mcp import (
     McpCallRequest,
     McpCallResponse,
@@ -14,6 +15,7 @@ from src.schemas.mcp import (
     McpStatus,
     McpToolInfo,
 )
+from src.security.tool_guard import screen_tool_output
 
 logger = logging.getLogger("omnigen.mcp.api")
 
@@ -49,11 +51,15 @@ async def mcp_status(client: McpClient = Depends(get_mcp_client)) -> McpStatus:
 
 @router.post("/call", response_model=McpCallResponse)
 async def mcp_call(
-    request: McpCallRequest, client: McpClient = Depends(get_mcp_client)
+    request: McpCallRequest,
+    current_user: User = Depends(get_current_user),
+    client: McpClient = Depends(get_mcp_client),
 ) -> McpCallResponse:
     """Call one allowed MCP tool directly (for testing without the agent)."""
     started = time.perf_counter()
     output = await client.call_tool(request.server, request.tool, request.arguments)
+    # Phase 26: a tool result is data from outside, so it is screened like in the agent
+    output = screen_tool_output(output, current_user.id)
     return McpCallResponse(
         server=request.server,
         tool=request.tool,

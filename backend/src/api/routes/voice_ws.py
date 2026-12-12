@@ -18,6 +18,7 @@ from src.core.config import get_settings
 from src.core.exceptions import ConflictError, OmniGenError, UnauthorizedError
 from src.core.security import decode_access_token
 from src.realtime.manager import CLOSE_AUTH_FAILED, CLOSE_TOKEN_EXPIRED, CLOSE_TOO_LARGE
+from src.security.ws_auth import verify_active_user
 from src.speech.transcriber import Transcriber, get_transcriber
 from src.voice.audio import SAMPLE_RATE, duration_seconds, pcm16_to_wav
 from src.voice.session import (
@@ -132,6 +133,11 @@ async def voice_endpoint(
         return
 
     user_id = str(payload["sub"])
+    # Phase 26: in block mode a valid token is not enough, the user must still be active
+    if not await verify_active_user(user_id):
+        logger.warning("Voice socket rejected: user is not active")
+        await websocket.close(code=CLOSE_AUTH_FAILED)
+        return
     if user_id in _active_users:
         await websocket.close(code=CLOSE_ALREADY_ACTIVE)
         return

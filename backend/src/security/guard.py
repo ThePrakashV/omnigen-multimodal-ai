@@ -22,6 +22,7 @@ from prometheus_client import Counter
 from src.core.config import get_settings
 from src.core.exceptions import BadRequestError
 from src.monitoring.metrics import REGISTRY
+from src.security import events
 from src.security.ratelimit import SlidingWindowLimiter
 from src.security.validator import (
     KIND_CLIENT_SYSTEM,
@@ -85,6 +86,8 @@ def _record(kind: str, action: str, who: str, rules: tuple[str, ...] = ()) -> No
         action,
         ",".join(rules) or "-",
     )
+    # Phase 26D: keep the finding (no message text, only kind, action and rule ids)
+    events.emit(who, kind, action, ",".join(rules) or "-")
 
 
 def _action_for(kind: str, check: ChatCheck, policy: ValidationPolicy) -> str:

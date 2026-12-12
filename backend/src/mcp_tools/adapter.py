@@ -5,6 +5,7 @@ from typing import Any
 from src.agents.tools import Tool, ToolContext
 from src.core.exceptions import BadRequestError
 from src.mcp_tools.client import McpClient, RemoteTool
+from src.security.mcp_guard import safe_tool_description
 
 MAX_DESCRIPTION_CHARS = 300
 
@@ -57,7 +58,9 @@ def describe(server: str, remote: RemoteTool, protocol: str = "mcp") -> str:
         hint = f"Input: JSON object with keys {', '.join(properties)}."
     else:
         hint = "Input: any text (ignored)."
-    text = f"[{protocol.upper()} {server}] {remote.description or remote.name} {hint}"
+    # Phase 26: the description goes into the agent's system prompt, so it is checked
+    description = safe_tool_description(remote.description, remote.name)
+    text = f"[{protocol.upper()} {server}] {description or remote.name} {hint}"
     return text if len(text) <= MAX_DESCRIPTION_CHARS else text[: MAX_DESCRIPTION_CHARS - 3] + "..."
 
 

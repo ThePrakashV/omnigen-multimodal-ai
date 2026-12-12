@@ -11,6 +11,7 @@ from src.rag.embedder import Embedder
 from src.rag.extractor import extract_sections
 from src.realtime.manager import manager
 from src.schemas.chat import ChatMessage
+from src.security.screening import screen_document_text
 
 logger = logging.getLogger("omnigen.rag")
 
@@ -186,6 +187,8 @@ def _context_block(hits: list[store.Hit]) -> tuple[str, list[store.Hit]]:
     for number, hit in enumerate(hits, start=1):
         # A document must not be able to close or reopen our delimiter
         text = hit.text.replace("</context>", "").replace("<context>", "")
+        # Phase 26: a passage that looks like instructions is marked (flag) or withheld (block)
+        text = screen_document_text(text)
         label = hit.filename + (f", page {hit.page}" if hit.page else "")
         entry = f"[{number}] (source: {label})\n{text}"
         if used + len(entry) > MAX_CONTEXT_CHARS:

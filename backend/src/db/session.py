@@ -29,5 +29,6 @@ def get_db() -> Generator[Session, None, None]:
 def init_db() -> None:
     """Create tables if they do not exist (Alembic migrations planned later)."""
     import src.models  # noqa: F401  (registers models with Base)
+    import src.models.security  # noqa: F401  (Phase 26: events, audit, consent tables)
 
     Base.metadata.create_all(bind=engine)

@@ -23,6 +23,7 @@ from src.api.routes import (
     nlp,
     rag,
     reasoning,
+    security,
     speech,
     team,
     tts,
@@ -62,5 +63,6 @@ api_router.include_router(dl_studio.router)
 api_router.include_router(dl_pretrained.router)
 api_router.include_router(dl_bridge.router)
 api_router.include_router(admin_overview.router)
+api_router.include_router(security.router)
 api_router.include_router(voice_ws.router)
 api_router.include_router(ws.router)

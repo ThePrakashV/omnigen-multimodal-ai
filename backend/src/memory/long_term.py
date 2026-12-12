@@ -9,6 +9,7 @@ from src.core.exceptions import BadRequestError, NotFoundError, OmniGenError
 from src.db import session as db_session
 from src.models.memory import Memory
 from src.rag.embedder import Embedder
+from src.security.screening import screen_memory_text
 
 logger = logging.getLogger("omnigen.memory.longterm")
 
@@ -163,5 +164,7 @@ def build_memory_prompt(hits: list[dict]) -> str:
     for hit in hits:
         # A memory must not be able to close or reopen our delimiter
         text = hit["content"].replace("<memories>", "").replace("</memories>", "")
+        # Phase 26: a note that looks like instructions is marked (flag) or withheld (block)
+        text = screen_memory_text(text)
         lines.append(f"- ({hit['kind']}) {text}")
     return MEMORY_PROMPT_HEAD + "\n<memories>\n" + "\n".join(lines) + "\n</memories>"

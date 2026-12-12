@@ -25,6 +25,7 @@ from src.realtime.manager import (
 )
 from src.schemas.chat import ChatMessage, ChatRequest
 from src.security.guard import screen_chat
+from src.security.ws_auth import verify_active_user
 
 logger = logging.getLogger("omnigen.ws")
 
@@ -192,6 +193,11 @@ async def websocket_endpoint(
         return
 
     user_id = str(payload["sub"])
+    # Phase 26: in block mode a valid token is not enough, the user must still be active
+    if not await verify_active_user(user_id):
+        logger.warning("WebSocket rejected: user is not active")
+        await websocket.close(code=CLOSE_AUTH_FAILED)
+        return
     role = payload.get("role", "user")
     token_exp = float(payload.get("exp", 0))
     interval = settings.ws_heartbeat_interval_seconds

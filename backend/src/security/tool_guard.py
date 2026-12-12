@@ -23,6 +23,7 @@ import logging
 import threading
 
 from src.core.config import get_settings
+from src.security import events
 from src.security.approvals import (
     STATUS_APPROVED,
     ApprovalLimitError,
@@ -74,6 +75,8 @@ def _record(kind: str, action: str, who: str, detail: str = "-") -> None:
     logger.info(
         "Security finding: user=%s kind=%s action=%s detail=%s", who, kind, action, detail
     )
+    # Phase 26D: keep the finding (tool name or rule ids only, never the input text)
+    events.emit(who, kind, action, detail)
 
 
 def _mode(settings) -> str:
