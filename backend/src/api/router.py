@@ -15,6 +15,7 @@ from src.api.routes import (
     documents,
     health,
     images,
+    knowledge,
     mcp,
     memories,
     ml_lab,
@@ -41,6 +42,7 @@ api_router.include_router(users.router)
 api_router.include_router(chat.router)
 api_router.include_router(conversations.router)
 api_router.include_router(memories.router)
+api_router.include_router(knowledge.router)
 api_router.include_router(cache_stats.router)
 api_router.include_router(documents.router)
 api_router.include_router(rag.router)

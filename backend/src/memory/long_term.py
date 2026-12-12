@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from src.core.config import get_settings
 from src.core.exceptions import BadRequestError, NotFoundError, OmniGenError
 from src.db import session as db_session
+from src.knowledge import store as kg_store
 from src.models.memory import Memory
 from src.rag.embedder import Embedder
 from src.security.screening import screen_memory_text
@@ -69,13 +70,15 @@ def _load_all(user_id: int) -> list[tuple]:
 
 
 def _delete(user_id: int, memory_id: int) -> bool:
-    with db_session.SessionLocal() as db:
+    # Phase 32: the facts that came from this note go in the same transaction
+    with kg_store.SOURCE_LOCK, db_session.SessionLocal() as db:
         row = db.scalar(
             select(Memory).where(Memory.id == memory_id, Memory.user_id == user_id)
         )
         if row is None:
             return False
         db.delete(row)
+        kg_store.remove_source_in(db, user_id, kg_store.SOURCE_MEMORY, str(memory_id))
         db.commit()
         return True
 

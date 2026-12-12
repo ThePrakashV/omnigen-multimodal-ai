@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import re
 
@@ -6,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile
 from src.api.deps import get_current_user
 from src.core.config import get_settings
 from src.core.exceptions import BadRequestError, ConflictError
+from src.knowledge import store as kg_store
 from src.models.user import User
 from src.rag import service, store
 from src.rag.embedder import Embedder, get_embedder
@@ -106,3 +108,7 @@ async def delete_document(
     if service.is_active(doc_id):
         raise ConflictError("Document is still being processed")
     store.delete_document(current_user.id, doc_id)
+    # Phase 32: forget the facts that came from this document
+    await asyncio.to_thread(
+        kg_store.remove_source, current_user.id, kg_store.SOURCE_DOCUMENT, doc_id
+    )
