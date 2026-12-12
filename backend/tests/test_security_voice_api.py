@@ -18,6 +18,7 @@ from src.models.assistant import AssistantTask
 from src.models.knowledge import KgEntity, KgRelation, KgSource
 from src.models.model_registry import ModelVersion, RegisteredModel
 from src.models.security import AuditLog, ConsentRecord, SecurityEvent, VoiceProfile
+from src.models.simulation import SimulationRun
 from src.models.task import TaskRun
 from src.models.workflow import Workflow, WorkflowRun
 from src.security import store, voice_store
@@ -73,7 +74,7 @@ def clean(monkeypatch):
     )
     for model in (
         SecurityEvent, AuditLog, ConsentRecord, VoiceProfile, KgEntity, KgRelation, KgSource,
-        AssistantTask, RegisteredModel, ModelVersion, Workflow, WorkflowRun, TaskRun,
+        AssistantTask, RegisteredModel, ModelVersion, Workflow, WorkflowRun, TaskRun, SimulationRun,
     ):
         model.__table__.create(bind=engine)
     monkeypatch.setattr(

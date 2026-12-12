@@ -15,6 +15,7 @@ from src.models.assistant import AssistantTask
 from src.models.knowledge import KgEntity, KgRelation, KgSource
 from src.models.model_registry import ModelVersion, RegisteredModel
 from src.models.security import AuditLog, ConsentRecord, SecurityEvent, VoiceProfile
+from src.models.simulation import SimulationRun
 from src.models.task import TaskRun
 from src.models.workflow import Workflow, WorkflowRun
 from src.security import store, tool_guard
@@ -40,7 +41,7 @@ def clean(monkeypatch):
     )
     for model in (
         SecurityEvent, AuditLog, ConsentRecord, VoiceProfile, KgEntity, KgRelation, KgSource,
-        AssistantTask, RegisteredModel, ModelVersion, Workflow, WorkflowRun, TaskRun,
+        AssistantTask, RegisteredModel, ModelVersion, Workflow, WorkflowRun, TaskRun, SimulationRun,
     ):
         model.__table__.create(bind=engine)
     monkeypatch.setattr(
@@ -213,7 +214,7 @@ def test_delete_my_data_removes_mine_and_keeps_other_users_data(monkeypatch):
     assert response.status_code == 200
     assert response.json() == {
         "events": 1, "consents": 1, "facts": 0, "tasks": 0, "models": 0, "workflows": 0,
-        "task_runs": 0,
+        "task_runs": 0, "simulations": 0,
     }
     assert client.get("/security/events").json()["total"] == 0
     assert len(store.list_events(8)) == 1

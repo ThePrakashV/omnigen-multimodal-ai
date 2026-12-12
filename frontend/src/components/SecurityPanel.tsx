@@ -184,7 +184,7 @@ export default function SecurityPanel({ token, isAdmin, onAuthExpired }: Props) 
     try {
       const counts = await deleteMyData(token);
       setNotice(
-        `Deleted: ${counts.events} events, ${counts.consents} consents, ${counts.facts} facts, ${counts.tasks} tasks, ${counts.models} models, ${counts.workflows} workflows, ${counts.task_runs} task runs.`,
+        `Deleted: ${counts.events} events, ${counts.consents} consents, ${counts.facts} facts, ${counts.tasks} tasks, ${counts.models} models, ${counts.workflows} workflows, ${counts.task_runs} task runs, ${counts.simulations} simulations.`,
       );
       setOffset(0);
       refresh();
@@ -296,7 +296,7 @@ export default function SecurityPanel({ token, isAdmin, onAuthExpired }: Props) 
 
       <Section title="Privacy">
         <p className="mb-3 text-xs text-slate-400">
-          Events, consents, voiceprint, knowledge graph facts, tasks, registered models, workflows, task runs.
+          Events, consents, voiceprint, knowledge graph facts, tasks, registered models, workflows, task runs, simulations.
           Delete pannaalum audit history, memories, documents, DL Studio exports irukkum.
         </p>
         <div className="flex flex-wrap items-center gap-2">

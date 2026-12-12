@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/plugins", label: "Plugins" },
   { href: "/workflows", label: "Workflows" },
   { href: "/tasks", label: "Tasks" },
+  { href: "/simulation", label: "Simulation" },
   { href: "/voice", label: "Voice" },
   { href: "/assistant", label: "Assistant" },
   { href: "/reasoning", label: "Reasoning" },

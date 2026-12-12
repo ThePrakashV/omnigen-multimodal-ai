@@ -29,6 +29,7 @@ from src.api.routes import (
     rag,
     reasoning,
     security,
+    simulations,
     speech,
     task_engine,
     team,
@@ -78,5 +79,6 @@ api_router.include_router(admin_overview.router)
 api_router.include_router(security.router)
 api_router.include_router(workflows.router)
 api_router.include_router(task_engine.router)
+api_router.include_router(simulations.router)
 api_router.include_router(voice_ws.router)
 api_router.include_router(ws.router)
