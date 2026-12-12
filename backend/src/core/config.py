@@ -188,6 +188,9 @@ class Settings(BaseSettings):
     # approvals one user may have waiting at the same time
     security_approval_timeout_seconds: float = Field(default=60.0, gt=0)
     security_approval_max_pending: int = Field(default=5, ge=1)
+    # Failed logins allowed per client address + email inside the window. 0 = no limit.
+    security_login_max_attempts: int = Field(default=10, ge=0)
+    security_login_window_seconds: float = Field(default=300.0, gt=0)
 
     @property
     def cors_origins_list(self) -> list[str]:

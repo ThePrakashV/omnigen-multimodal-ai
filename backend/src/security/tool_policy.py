@@ -1,16 +1,15 @@
 """Tool risk classes (Phase 26C-A). Pure Python, no project imports.
 
   read      - runs without asking: it only reads or computes (calculator, clock, search in
-              the user's OWN documents and notes, allowlisted MCP / UTCP tools).
+              the user's OWN documents and notes, and the MCP / UTCP tools listed by name).
   sensitive - may change something or reach outside (files, commands, network, writes).
               Needs the user's approval before it runs.
 
 Default deny: a tool that is not on the read list is sensitive. A developer who adds
 "write_file" tomorrow gets the approval step without having to remember it.
 
-The agent engine only knows tools that were registered by our own code, and the "mcp_" /
-"utcp_" tools only come from the allowlisted MCP / UTCP clients. A model cannot create a
-tool name, it can only pick one from that list. So the prefix rule is safe.
+MCP and UTCP tools are listed one by one. Allowing a new remote tool in its client is not
+enough to let it run unasked: its full agent name must also be added here.
 """
 
 from dataclasses import dataclass
@@ -19,12 +18,22 @@ RISK_READ = "read"
 RISK_SENSITIVE = "sensitive"
 
 BUILTIN_READ_TOOLS = frozenset({"calculator", "current_time", "rag_search", "memory_search"})
-READ_PREFIXES = ("mcp_", "utcp_")
+# The text-only tools allowed today in src/mcp_tools/client.py and src/utcp_tools/client.py
+REMOTE_READ_TOOLS = frozenset(
+    {
+        "mcp_local_word_count",
+        "mcp_local_text_stats",
+        "mcp_local_title_case",
+        "utcp_omnigen_slugify",
+        "utcp_omnigen_reading_time",
+    }
+)
+READ_PREFIXES: tuple[str, ...] = ()  # no name is trusted just because of how it starts
 
 
 @dataclass(frozen=True)
 class ToolPolicy:
-    read_tools: frozenset[str] = BUILTIN_READ_TOOLS
+    read_tools: frozenset[str] = BUILTIN_READ_TOOLS | REMOTE_READ_TOOLS
     read_prefixes: tuple[str, ...] = READ_PREFIXES
     # Explicit list that always wins, even over a read prefix (for example "mcp_local_delete")
     sensitive_tools: frozenset[str] = frozenset()

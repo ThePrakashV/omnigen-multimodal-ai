@@ -8,7 +8,9 @@ from src.mcp_tools.registry import mcp_tools_dependency
 from src.models.user import User
 from src.rag.embedder import Embedder, get_embedder
 from src.realtime.manager import manager
+from src.schemas.chat import ChatMessage
 from src.schemas.agents import AgentRunRequest, AgentRunResponse, AgentStatus
+from src.security.guard import screen_chat
 
 router = APIRouter(
     prefix="/agents",
@@ -34,6 +36,8 @@ async def run_agent(
     question = request.question.strip()
     if not question:
         raise BadRequestError("Question is empty")
+    # Phase 26: the same rate limit and injection check as the chat
+    question = screen_chat([ChatMessage(role="user", content=question)], current_user.id)[-1].content
     provider = get_provider(request.provider)
 
     async def emit(frame: dict) -> None:
