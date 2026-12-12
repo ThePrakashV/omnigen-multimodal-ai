@@ -4,6 +4,7 @@ Every function takes user_id and only ever touches that user's rows. Task text i
 sent to a language model and never written to the logs.
 """
 
+import re
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import delete, func, select, update
@@ -12,10 +13,13 @@ from src.assistant import parser
 from src.core.exceptions import BadRequestError, NotFoundError
 from src.db import session as db_session
 from src.models.assistant import AssistantTask
+from src.tasks import store as task_store
 
 MAX_OPEN_TASKS = 200
 DONE_SHOWN = 20
 SPOKEN_LIMIT = 5
+# Phase 33: "plan a task to ..." makes a draft in the Task Execution Center. It never runs it.
+_PLAN_TASK = re.compile(r"^\s*plan(?: a)? task(?: to)?\s+(?P<goal>.+?)[.!?]?\s*$", re.IGNORECASE)
 
 
 def _utc(value: datetime | None) -> datetime | None:
@@ -198,6 +202,12 @@ def _brief(user_id: int, now: datetime) -> str:
 
 def run_command(user_id: int, text: str, now: datetime) -> str | None:
     """Run a task command and return the reply, or None if the text is not one."""
+    if match := _PLAN_TASK.match(text):
+        try:
+            task_store.create(user_id, match["goal"][:1000], {"steps": []})
+        except BadRequestError as exc:
+            return f"{exc.message}."
+        return "I made a task draft. Open the Tasks page to check the plan and run it."
     command = parser.parse(text, now)
     if command is None:
         return None

@@ -16,6 +16,7 @@ const LINKS = [
   { href: "/collab", label: "Multi-Model" },
   { href: "/plugins", label: "Plugins" },
   { href: "/workflows", label: "Workflows" },
+  { href: "/tasks", label: "Tasks" },
   { href: "/voice", label: "Voice" },
   { href: "/assistant", label: "Assistant" },
   { href: "/reasoning", label: "Reasoning" },

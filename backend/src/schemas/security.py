@@ -73,6 +73,7 @@ class PrivacyExport(BaseModel):
     models: list[ModelRead]
     workflows: list[dict]
     workflow_runs: list[dict]
+    task_runs: list[dict]
 
 
 class PrivacyDeleteResult(BaseModel):
@@ -82,6 +83,7 @@ class PrivacyDeleteResult(BaseModel):
     tasks: int
     models: int
     workflows: int
+    task_runs: int
 
 
 class VoiceStatus(BaseModel):

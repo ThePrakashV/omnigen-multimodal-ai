@@ -3,6 +3,7 @@ from src.models.knowledge import KgEntity, KgRelation, KgSource
 from src.models.memory import Memory
 from src.models.model_registry import ModelVersion, RegisteredModel
 from src.models.plugins import PluginInstall, PluginPackage
+from src.models.task import TaskRun
 from src.models.user import User
 from src.models.workflow import Workflow, WorkflowRun
 
@@ -16,6 +17,7 @@ __all__ = [
     "PluginInstall",
     "PluginPackage",
     "RegisteredModel",
+    "TaskRun",
     "User",
     "Workflow",
     "WorkflowRun",

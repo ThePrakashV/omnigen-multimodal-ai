@@ -31,6 +31,8 @@ from src.schemas.security import (
 from src.security import store, voice_store, voiceprint
 from src.security.ratelimit import SlidingWindowLimiter
 from src.security.tool_guard import get_approval_store
+from src.tasks import store as task_store
+from src.tasks.engine import get_task_executor
 from src.workflows import store as workflow_store
 from src.workflows.executor import get_executor
 
@@ -178,7 +180,7 @@ async def export_my_data(
     current_user: User = Depends(get_current_user),
     registry: ModelRegistry = Depends(get_registry),
 ) -> PrivacyExport:
-    """My security data, knowledge graph, tasks, registered models and workflows."""
+    """My security data, knowledge graph, tasks, task runs, registered models and workflows."""
     workflows = await asyncio.to_thread(workflow_store.export_all, current_user.id)
     data = await asyncio.to_thread(store.export_user_data, current_user.id)
     return PrivacyExport(
@@ -190,6 +192,7 @@ async def export_my_data(
         models=await asyncio.to_thread(registry.export_all, current_user.id),
         workflows=workflows["workflows"],
         workflow_runs=workflows["runs"],
+        task_runs=await asyncio.to_thread(task_store.export_all, current_user.id),
     )
 
 
@@ -199,7 +202,7 @@ async def delete_my_data(
     registry: ModelRegistry = Depends(get_registry),
 ) -> PrivacyDeleteResult:
     """Delete my security events, consents, voiceprint, knowledge graph, tasks,
-    registered models and workflows.
+    registered models, workflows and task runs.
 
     Memories, documents, DL Studio exports and training history stay. The audit trail stays.
     """
@@ -208,6 +211,10 @@ async def delete_my_data(
     facts = await asyncio.to_thread(kg_store.delete_all, current_user.id)
     tasks = await asyncio.to_thread(assistant_service.delete_all, current_user.id)
     models = await asyncio.to_thread(registry.delete_all, current_user.id)
+    # Phase 33: stop a running task first, then delete the task history
+    for task_id in await asyncio.to_thread(task_store.running_ids, current_user.id):
+        await get_task_executor().cancel(task_id)
+    task_runs = await asyncio.to_thread(task_store.delete_all, current_user.id)
     # Stop a running workflow first, so it does not keep working on deleted data
     for run_id in await asyncio.to_thread(workflow_store.running_ids, current_user.id):
         try:
@@ -224,8 +231,11 @@ async def delete_my_data(
         await _audit(current_user.id, "privacy_delete", "model_registry", f"models={models}")
     if workflows:
         await _audit(current_user.id, "privacy_delete", "workflows", f"workflows={workflows}")
+    if task_runs:
+        await _audit(current_user.id, "privacy_delete", "task_runs", f"task_runs={task_runs}")
     return PrivacyDeleteResult(
-        **counts, facts=facts, tasks=tasks, models=models, workflows=workflows
+        **counts, facts=facts, tasks=tasks, models=models, workflows=workflows,
+        task_runs=task_runs,
     )
 
 

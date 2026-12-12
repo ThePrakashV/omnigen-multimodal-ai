@@ -149,6 +149,7 @@ export const deleteMyData = (token: string) =>
     tasks: number;
     models: number;
     workflows: number;
+    task_runs: number;
   }>("/privacy/data", token, { method: "DELETE" });
 
 export const fetchVoiceStatus = (token: string) =>
