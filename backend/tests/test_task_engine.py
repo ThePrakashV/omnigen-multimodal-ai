@@ -4,7 +4,14 @@ import asyncio
 import time
 
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import NullPool
 
+from src.db import session as db_session
+from src.db.base import Base
+from src.db.session import get_db
+from src.main import app
 from src.agents.tools import TOOLS, Tool
 from src.api.routes import task_engine as route
 from src.security import tool_guard
@@ -15,6 +22,29 @@ from src.tasks.spec import Check, TaskPlan
 from src.tasks.validate import order, validate
 
 URL = "/api/v1/tasks"
+
+
+@pytest.fixture()
+def client(client, monkeypatch, tmp_path):
+    """A background runner and the API use the database at the same time here.
+
+    The shared in-memory SQLite of conftest.py has only one connection, so closing one
+    session can throw away another session's unsaved write. A file database gives each
+    session its own connection, like PostgreSQL does.
+    """
+    engine = create_engine(f"sqlite:///{tmp_path / 'test.db'}",
+                           connect_args={"check_same_thread": False}, poolclass=NullPool)
+    Base.metadata.create_all(bind=engine)
+    session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+    def override_get_db():
+        with session_factory() as db:
+            yield db
+
+    app.dependency_overrides[get_db] = override_get_db
+    monkeypatch.setattr(db_session, "SessionLocal", session_factory)
+    yield client
+    engine.dispose()
 
 
 @pytest.fixture(autouse=True)
