@@ -13,6 +13,7 @@ import httpx
 from src.core.config import get_settings
 from src.core.exceptions import ServiceUnavailableError
 from src.knowledge.facts import ENTITY_TYPES, PREDICATES, Fact, name_key, parse_facts
+from src.llm.ollama_options import ollama_extras
 from src.nlp.engine import NlpEngine, get_engine
 
 logger = logging.getLogger("omnigen.knowledge")
@@ -87,6 +88,8 @@ class FactExtractor:
 
     async def _ask_model(self, text: str) -> str:
         settings = get_settings()
+        # Phase 25C: same context size and threads as the chat, or Ollama reloads the model
+        extras = ollama_extras(settings)
         payload = {
             "model": settings.ollama_model,
             "messages": [
@@ -95,8 +98,10 @@ class FactExtractor:
             ],
             "stream": False,
             "format": _SCHEMA,
-            "options": {"temperature": 0, "num_predict": 700},
+            "options": {**extras.get("options", {}), "temperature": 0, "num_predict": 700},
         }
+        if "keep_alive" in extras:
+            payload["keep_alive"] = extras["keep_alive"]
         timeout = httpx.Timeout(
             connect=settings.ollama_connect_timeout_seconds,
             read=settings.ollama_read_timeout_seconds,

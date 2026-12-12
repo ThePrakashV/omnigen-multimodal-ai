@@ -7,6 +7,7 @@ import httpx
 from src.core.config import get_settings
 from src.core.exceptions import ServiceUnavailableError
 from src.llm.base import LLMProvider
+from src.llm.ollama_options import ollama_extras
 from src.schemas.chat import ChatMessage
 
 logger = logging.getLogger("omnigen.llm.ollama")
@@ -76,6 +77,7 @@ class OllamaProvider(LLMProvider):
                         "model": model_name,
                         "messages": payload_messages,
                         "stream": True,
+                        **ollama_extras(settings),
                     }
                     async with client.stream(
                         "POST", "/api/chat", json=payload

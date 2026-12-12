@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     ollama_connect_timeout_seconds: float = Field(default=5.0, gt=0)
     # CPU-only laptop: first token can take a while (model loading), so keep this generous
     ollama_read_timeout_seconds: float = Field(default=120.0, gt=0)
+    # Phase 25C: optional speed settings. Empty / 0 = not sent, Ollama uses its own default.
+    # Set them only after measuring (python -m src.research.experiments).
+    ollama_num_ctx: int = Field(default=0, ge=0, le=32768)
+    ollama_num_thread: int = Field(default=0, ge=0, le=64)
+    # How long the model stays in memory after a call: "30m", "2h", -1 (always), 0 (unload)
+    ollama_keep_alive: str = Field(default="", pattern=r"^(|-1|\d+(s|m|h)?)$")
 
     # LLM: optional cloud providers. Disabled until BOTH key and model are set in .env.
     # Model names change over time, so there are no defaults: check each provider's docs.
